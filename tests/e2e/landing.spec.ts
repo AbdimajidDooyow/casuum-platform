@@ -25,7 +25,7 @@ async function checkAccess(page: Page) {
   expect(issues).toEqual([]);
 }
 
-test("the letter opens a private, reversible preview and shares only the design", async ({
+test("the sample opens a private, reversible preview and shares only the design", async ({
   page,
 }, info) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -44,7 +44,7 @@ test("the letter opens a private, reversible preview and shares only the design"
     "/en/events",
   );
   await checkAccess(page);
-  await capturePage(page, info.outputPath("coast-desktop.png"));
+  await capturePage(page, info.outputPath("invitations-desktop.png"));
   await hero.focus();
   await page.keyboard.press("Enter");
   const dialog = page.getByRole("dialog");
@@ -115,7 +115,7 @@ test.describe("small screens", () => {
       "/so/auth/register",
     );
     await checkAccess(page);
-    await capturePage(page, info.outputPath("coast-somali.png"));
+    await capturePage(page, info.outputPath("invitations-somali.png"));
     await page.getByRole("button", { name: "Fur tusaalaha casuumaadda arooska" }).tap();
     const dialog = page.getByRole("dialog");
     await expect(dialog).toHaveCSS("animation-name", "none");
@@ -131,7 +131,9 @@ test.describe("small screens", () => {
     await expect(page.locator("details p").last()).toBeVisible();
   });
 
-  test("a missing illustration does not block the invitation or app links", async ({ page }) => {
+  test("a missing postcard background does not block the invitation or app links", async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 360, height: 740 });
     await page.route("**/*.webp", (route) => route.abort());
     await page.goto("/");
@@ -141,4 +143,38 @@ test.describe("small screens", () => {
     await page.getByRole("button", { name: "Close preview" }).tap();
     await expect(page.getByRole("link", { name: "Create an invitation" }).first()).toBeVisible();
   });
+});
+test("dragging browses without opening a card and the studio design can be compared with its cover", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  const fan = page.locator("#invitations");
+  const garden = fan.getByRole("button", { name: "Preview Garden Letter" });
+  await garden.scrollIntoViewIfNeeded();
+  const bounds = await garden.boundingBox();
+  if (!bounds) throw Error("Garden Letter must be visible");
+  const x = bounds.x + bounds.width / 2,
+    y = bounds.y + bounds.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x - 140, y, { steps: 8 });
+  await page.mouse.up();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await fan.getByRole("button", { name: "Preview Silk Knot" }).click();
+  const sample = page.getByRole("dialog");
+  await sample.getByRole("button", { name: "See sample cover" }).click();
+  await expect(sample.locator('[data-design="silk-knot"]')).toBeVisible();
+  await sample.getByRole("button", { name: "See studio template" }).click();
+  await expect(sample.locator("[data-design]")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  const guide = page.locator("#how-it-works");
+  await guide.getByLabel("Try a guest name").fill("Rooda");
+  await expect(guide.locator("article")).toContainText("For Rooda");
+  await guide.getByRole("button", { name: /family/ }).click();
+  await expect(guide.getByText("Family guest lists")).toBeVisible();
+  await guide.getByRole("button", { name: /WhatsApp/ }).click();
+  await expect(guide.getByText(/Rooda, you’re invited/)).toBeVisible();
+  await guide.getByRole("button", { name: /Welcome/ }).click();
+  await expect(guide.getByText("Rooda")).toBeVisible();
 });

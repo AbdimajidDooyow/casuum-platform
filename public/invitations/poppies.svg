@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 300 411">
+<defs><g id="poppy"><path fill="#f63a1d" d="M0 0C-77-3-104-32-87-60Q-75-94-39-64C-56-104-1-128 3-74C11-117 86-96 59-46C97-81 129-24 54-9Q113-25 92 28C85 57 59 44 43 32C81 83 30 109 14 60C3 144-72 97-34 52C-109 117-119 17-55 18Q-140 1-96-33Z"/>
+<path d="M-6-7Q-48-40-57-38M6-9L26-49M21-7L58-29M-20 15L-51 38M-2 16L-9 46M8 12L47 33" stroke="#fd9d9b" stroke-width="3" fill="none"/>
+<path fill="#671630" d="M-1-9Q-25-25-16-3Q-35 9-14 10Q-9 27 2 11Q24 28 18 5Q31-6 9-7Q7-30-1-9"/>
+<circle r="6" fill="#ffcc41"/></g></defs>
+<use xlink:href="#poppy" transform="translate(55 29) rotate(26) scale(.9)"/>
+<use xlink:href="#poppy" transform="translate(262 28) rotate(-32) scale(1.08)"/>
+<use xlink:href="#poppy" transform="translate(18 371) rotate(34) scale(1.09)"/>
+<use xlink:href="#poppy" transform="translate(239 391) rotate(65) scale(.94)"/>
+</svg>

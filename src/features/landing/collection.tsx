@@ -15,7 +15,7 @@ import { usePostcard } from "./postcard";
 import { words } from "./text";
 import s from "./collection.module.css";
 
-export type Sample = { template: Template; fromHero?: boolean };
+export type Sample = { template: Template };
 type Props = { lang: Locale; onPreview: (sample: Sample) => void };
 
 const events = {
@@ -29,26 +29,38 @@ const events = {
   other: ["Reer Nuur", "Marka"],
 };
 
-function Card({ template, lang, guest }: { template: Template; lang: Locale; guest?: string }) {
+export function Card({
+  template,
+  lang,
+  guest,
+  cover = false,
+}: {
+  template: Template;
+  lang: Locale;
+  guest?: string;
+  cover?: boolean;
+}) {
   const [title, venue] = events[template.occasion];
   return (
-    <Invitation
-      template={template}
-      event={{
-        title,
-        venue,
-        locale: lang,
-        starts_at: "2027-07-16T14:00:00Z",
-        timezone: "Africa/Mogadishu",
-      }}
-      design={{ message: guest ? words[lang].dear + " " + guest : undefined }}
-    />
+    <div className={s.face} data-design={cover ? template.key : undefined}>
+      <Invitation
+        template={template}
+        event={{
+          title,
+          venue,
+          locale: lang,
+          starts_at: "2027-07-16T14:00:00Z",
+          timezone: "Africa/Mogadishu",
+        }}
+        design={{ message: guest ? words[lang].dear + " " + guest : undefined }}
+      />
+    </div>
   );
 }
 
 // Show different occasions side by side without changing the studio catalog.
 const first = ["garden-letter", "silk-knot", "the-commencement"];
-const last = ["ribbon-day", "night-garden"];
+const last = ["night-garden", "ribbon-day"];
 const order = (key: string) =>
   first.includes(key) ? first.indexOf(key) - first.length : last.indexOf(key) + 1;
 const collection = [...templates].sort((a, b) => order(a.key) - order(b.key));
@@ -57,30 +69,87 @@ const cycle = (index: number) => (index + templates.length) % templates.length;
 export function Collection({ lang, onPreview }: Props) {
   const t = words[lang];
   const [current, setCurrent] = useState(0);
-  const firstTouch = useRef({ x: 0, y: 0 });
+  const fanRef = useRef<HTMLDivElement>(null);
+  const origin = useRef<{ x: number; id: number } | null>(null);
+  useEffect(() => {
+    const fan = fanRef.current;
+    if (!fan) return;
+    let disposed = false;
+    let cleanup: (() => void) | undefined;
+    const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
+    function enable() {
+      if (!motion.matches || !fan) return;
+      void import("./fan-motion")
+        .then(({ spread }) => {
+          if (!disposed && motion.matches) cleanup = spread(fan);
+        })
+        .catch(() => {}); // Native gestures remain usable if the motion chunk fails.
+    }
+    enable();
+    function toggle() {
+      cleanup?.();
+      enable();
+    }
+    motion.addEventListener("change", toggle);
+    return () => {
+      disposed = true;
+      cleanup?.();
+      motion.removeEventListener("change", toggle);
+    };
+  }, []);
   const swiped = useRef(false);
   const move = (amount: number) => setCurrent((i) => cycle(i + amount));
   const active = collection[current];
 
   return (
     <section id="invitations" aria-labelledby="gallery-title" className={s.gallery}>
-      <h2 id="gallery-title">
-        {t.browse[0]} <em>{t.browse[1]}</em>
+      <h2 id="gallery-title" className="sr-only">
+        {t.gallery}
       </h2>
-      <p>{t.collection}</p>
+      <p className={s.hint}>
+        {t.browse}
+        <svg aria-hidden="true" viewBox="0 0 77 40">
+          <path
+            d="M74 4Q58 23 29 20C6 18 20 6 25 17Q30 30 4 36m7-9-8 9 12 1"
+            strokeWidth="1.65"
+            fill="none"
+            stroke="currentColor"
+            strokeLinecap="round"
+          />
+        </svg>
+      </p>
       <div
         className={s.fan}
-        onTouchStart={(e) => {
-          firstTouch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        ref={fanRef}
+        onPointerDown={(e) => {
+          if (!e.isPrimary || e.button !== 0) return;
+          origin.current = { x: e.clientX, id: e.pointerId };
           swiped.current = false;
+          (e.target as HTMLElement).setPointerCapture(e.pointerId);
         }}
-        onTouchEnd={(e) => {
-          const dx = e.changedTouches[0].clientX - firstTouch.current.x;
-          const dy = e.changedTouches[0].clientY - firstTouch.current.y;
-          if (Math.abs(dx) > 44 && Math.abs(dx) > Math.abs(dy)) {
-            swiped.current = true;
-            move(dx > 0 ? -1 : 1);
+        onPointerMove={(e) => {
+          const start = origin.current;
+          if (!start || e.pointerId !== start.id) return;
+          const dx = e.clientX - start.x;
+          if (Math.abs(dx) > 7) swiped.current = true;
+          if (swiped.current) {
+            e.currentTarget.dataset.dragging = "true";
+            e.currentTarget.style.setProperty(
+              "--drag",
+              Math.max(-200, Math.min(200, dx * 0.8)) + "px",
+            );
           }
+        }}
+        onLostPointerCapture={(e) => {
+          if (origin.current?.id !== e.pointerId) return;
+          origin.current = null;
+          delete e.currentTarget.dataset.dragging;
+          e.currentTarget.style.removeProperty("--drag");
+        }}
+        onPointerUp={(e) => {
+          if (origin.current?.id !== e.pointerId) return;
+          const dx = e.clientX - origin.current.x;
+          if (Math.abs(dx) > 40) move(dx > 0 ? -1 : 1);
         }}
         onKeyDown={(e) => {
           if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
@@ -104,14 +173,29 @@ export function Collection({ lang, onPreview }: Props) {
               style={{ "--pos": pos, "--distance": Math.abs(pos) } as CSSProperties}
               aria-hidden={pos !== 0}
             >
-              <Card template={item} lang={lang} />
+              <Card cover template={item} lang={lang} />
               <button
                 type="button"
                 aria-label={t.preview + " " + item.name}
                 tabIndex={pos === 0 ? 0 : -1}
                 aria-haspopup="dialog"
-                onPointerDown={() => {
-                  swiped.current = false;
+                onPointerMove={(e) => {
+                  if (e.pointerType !== "mouse" || origin.current) return;
+                  const card = e.currentTarget.parentElement!;
+                  const r = card.getBoundingClientRect();
+                  card.style.setProperty(
+                    "--rx",
+                    (0.5 - (e.clientY - r.top) / r.height) * 16 + "deg",
+                  );
+                  card.style.setProperty(
+                    "--ry",
+                    ((e.clientX - r.left) / r.width - 0.5) * 20 + "deg",
+                  );
+                }}
+                onPointerLeave={(e) => {
+                  const card = e.currentTarget.parentElement!;
+                  card.style.removeProperty("--rx");
+                  card.style.removeProperty("--ry");
                 }}
                 onClick={(e) => {
                   if (!swiped.current || e.detail === 0) {
@@ -156,7 +240,11 @@ export function Preview({
   const [reply, setReply] = useState<"yes" | "no" | null>(null);
   const t = words[lang];
   const guest = name.trim() || t.defaultName;
-  const { template, fromHero } = sample;
+  const { template } = sample;
+  const [cover, setCover] = useState(false);
+  const hasCover = ["garden-letter", "ribbon-day", "silk-knot", "the-commencement"].includes(
+    template.key,
+  );
   function respond(value: typeof reply) {
     setReply(value);
     requestAnimationFrame(() =>
@@ -179,7 +267,6 @@ export function Preview({
     <dialog
       ref={dialog}
       className={s.dialog}
-      data-letter={!!fromHero}
       aria-labelledby="sample-title"
       onCancel={dismiss}
       onClick={(e) => {
@@ -192,7 +279,7 @@ export function Preview({
         </button>
         <div className={s.proof}>
           <div aria-hidden={reply === "yes" && !!postcard}>
-            <Card template={template} lang={lang} guest={guest} />
+            <Card key={String(cover)} template={template} lang={lang} guest={guest} cover={cover} />
           </div>
           {reply === "yes" && postcard && (
             <div
@@ -207,6 +294,11 @@ export function Preview({
           <p className={s.kicker}>
             {t.sample} · {template.name}
           </p>
+          {!reply && hasCover && (
+            <button className={s.flip} type="button" onClick={() => setCover(!cover)}>
+              {cover ? t.studio : t.cover}
+            </button>
+          )}
           <div aria-live="polite">
             <h2 tabIndex={-1} id="sample-title">
               {reply === "yes" ? t.welcome : reply === "no" ? t.regrets : t.prompt}

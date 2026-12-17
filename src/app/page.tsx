@@ -1,15 +1,7 @@
 import localFont from "next/font/local";
 import { Landing } from "@/features/landing/landing";
 
-const display = localFont({
-  src: [
-    { path: "./fonts/fraunces.woff2", weight: "720", style: "normal" },
-    { path: "./fonts/fraunces-italic.woff2", weight: "650", style: "italic" },
-  ],
-  variable: "--font-poster",
-  display: "swap",
-});
-
+import "@fontsource-variable/manrope";
 const hand = localFont({
   src: "./fonts/caveat.woff2",
   preload: false,
@@ -19,15 +11,15 @@ const hand = localFont({
 });
 
 export const metadata = {
-  icons: { icon: "/casuum-flower.svg" },
-  title: "Casuum — Digital invitations for Somali celebrations",
+  icons: { icon: "/casuum-invite.svg" },
+  title: "Casuum — Digital invitations and guest lists",
   description:
     "Design a personal invitation, share it on WhatsApp, plan with family and welcome guests with a digital pass.",
 };
 
 export default function HomePage() {
   return (
-    <div className={display.variable + " " + hand.variable}>
+    <div className={hand.variable}>
       <Landing />
     </div>
   );

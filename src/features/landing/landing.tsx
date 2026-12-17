@@ -2,20 +2,53 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
-import { ArrowDown, ArrowUp, ArrowUpRight, ChevronDown, Globe2, Menu, Plus, X } from "lucide-react";
+
+import {
+  ArrowRight,
+  MailOpen,
+  Check,
+  QrCode,
+  MessageCircle,
+  ArrowUp,
+  ArrowUpRight,
+  ChevronDown,
+  Globe2,
+  Menu,
+  Plus,
+  X,
+} from "lucide-react";
 import { copy, type Locale } from "@/i18n/locale";
 import { findTemplate, templates } from "@/features/invitations/catalog";
-import { Collection, Preview, type Sample } from "./collection";
-import { Bloom, Letter } from "./letter";
+import { Card, Collection, Preview, type Sample } from "./collection";
+
 import { words } from "./text";
 import s from "./landing.module.css";
 
 function Brand() {
   return (
     <a className={s.brand} href="#top" aria-label="Casuum">
-      <Bloom />
-      casuum
+      <svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true">
+        <rect
+          width="24"
+          height="28"
+          x="4"
+          y="6"
+          rx="5"
+          transform="rotate(-18 16 20)"
+          fill="#a898ff"
+        />
+        <rect
+          width="25"
+          height="29"
+          x="12"
+          y="6"
+          rx="5"
+          transform="rotate(14 24 20)"
+          fill="var(--primary)"
+        />
+        <path d="M14 13l8.5 10q1 1 2 .5L37 18" fill="none" stroke="white" strokeWidth="2.6" />
+      </svg>
+      Casuum
     </a>
   );
 }
@@ -79,66 +112,104 @@ function Header({ lang, change }: { lang: Locale; change: (l: Locale) => void })
   );
 }
 
-function Birds() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 1600 1000" preserveAspectRatio="none" className={s.birds}>
-      {[
-        [357, 480, 0.81, 11],
-        [413, 436, 1.15, -9],
-        [465, 481, 0.53, -6],
-        [1219, 414, 0.93, -15],
-        [1160, 454, 0.61, 9],
-      ].map(([x, y, k, a]) => (
-        <g key={x} transform={`translate(${x} ${y}) rotate(${a}) scale(${k})`}>
-          <path
-            fill="currentColor"
-            d="M-22 -8 Q-12 -10 0 -2 Q9 -15 24 -15 Q9 -11 1 3 Q0 6 -2 2 Q-10 -6 -22 -8"
-          />
-        </g>
-      ))}
-    </svg>
-  );
-}
-
 function CreateLink({ lang }: { lang: Locale }) {
   return (
     <Link href={`/${lang}/auth/register`} className={s.action} prefetch={false}>
-      {words[lang].start} <ArrowUpRight size={21} strokeWidth={2.2} />
+      {words[lang].start} <ArrowRight size={20} strokeWidth={2.2} />
     </Link>
   );
 }
 
 function Guide({ lang }: { lang: Locale }) {
   const t = words[lang];
+  const [step, setStep] = useState(0);
+  const [name, setName] = useState("");
+  const guest = name.trim() || t.defaultName;
   return (
     <>
       <section id="how-it-works" className={s.guide}>
-        <p className={s.kicker}>{t.guide}</p>
-        <h2>
-          {t.stepsTitle[0]} <em>{t.stepsTitle[1]}</em>
-        </h2>
-        <ol role="list">
-          {t.steps.map(([title, text], i) => (
-            <li key={i}>
-              <div className={s.postage} aria-hidden="true">
-                <div>
-                  <Image
-                    src="/stamps.webp"
-                    alt=""
-                    fill
-                    unoptimized
-                    loading="lazy"
-                    fetchPriority="low"
-                  />
-                  <span>0{i + 1}</span>
-                  <b>CASUUM</b>
+        <div>
+          <p className={s.kicker}>{t.guide}</p>
+          <h2>
+            {t.stepsTitle[0]} <em>{t.stepsTitle[1]}</em>
+          </h2>
+          <ol>
+            {t.steps.map(([title, text], i) => (
+              <li key={i}>
+                <h3>
+                  <button
+                    type="button"
+                    aria-expanded={step === i}
+                    aria-controls={"detail-" + i}
+                    aria-disabled={step === i}
+                    onClick={() => setStep(i)}
+                  >
+                    <span>0{i + 1}</span>
+                    {title}
+                    <ChevronDown size={20} />
+                  </button>
+                </h3>
+                <div hidden={step !== i} id={"detail-" + i}>
+                  <p>{text}</p>
+                  {i === 0 && (
+                    <label className={s.tryName}>
+                      {t.name}
+                      <input
+                        type="text"
+                        maxLength={24}
+                        autoComplete="off"
+                        placeholder={t.defaultName}
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                      />
+                    </label>
+                  )}
                 </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div className={s.stage} data-step={step} aria-hidden="true">
+          <div className={s.demo} key={step}>
+            {step === 0 && (
+              <div className={s.mini}>
+                <Card template={templates[0]} lang={lang} guest={guest} />
               </div>
-              <h3>{title}</h3>
-              <p>{text}</p>
-            </li>
-          ))}
-        </ol>
+            )}
+            {step === 1 && (
+              <div className={s.sample}>
+                <strong>{t.family}</strong>
+                {["Sagal", "Hassan", "Maryan"].map((name, i) => (
+                  <div key={name} className={s.row}>
+                    <b>{name[0]}</b>
+                    {name}
+                    <span>{[8, 10, 5][i]} / 10</span>
+                  </div>
+                ))}
+              </div>
+            )}
+            {step === 2 && (
+              <div className={s.chat}>
+                <MessageCircle size={30} />
+                <p>
+                  {guest}
+                  {t.chat}
+                </p>
+                <b>Hodan &amp; Ali</b>
+                <span>Casuum</span>
+              </div>
+            )}
+            {step === 3 && (
+              <div className={s.ticket}>
+                <span>
+                  <Check /> {t.pass}
+                </span>
+                <strong>{guest}</strong>Hodan &amp; Ali
+                <QrCode size={118} strokeWidth={1.2} />
+              </div>
+            )}
+          </div>
+        </div>
       </section>
       <section id="faq" className={s.faq}>
         <h2>
@@ -186,37 +257,49 @@ export function Landing() {
       <Header lang={lang} change={setLang} />
       <main id="main" tabIndex={-1}>
         <section className={s.hero}>
-          <picture className={s.scene}>
-            <source media="(max-width: 700px)" srcSet="/shore-mobile.webp" />
-            <Image src="/shore.webp" alt="" fill unoptimized loading="eager" fetchPriority="high" />
-          </picture>
-          <Birds />
-          <div className={s.greeting}>
-            <h1>
-              {t.title[0]} <em>{t.title[1]}</em>
-            </h1>
-            <p>{t.intro}</p>
+          <h1>
+            {t.title[0]}{" "}
+            <em>
+              {t.title[1]}
+              <svg viewBox="0 0 190 18" fill="none" aria-hidden="true">
+                <path
+                  d="M3 14Q74 -2 186 5Q99 4 49 16"
+                  stroke="currentColor"
+                  strokeWidth="3.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </em>
+          </h1>
+          <p>{t.intro}</p>
+          <div className={s.actions}>
             <CreateLink lang={lang} />
+            <a
+              className={s.openSample}
+              role="button"
+              href={`#design=${templates[0].key}&lang=${lang}`}
+              aria-haspopup="dialog"
+              onKeyDown={(e) => {
+                if (e.key === " ") {
+                  e.preventDefault();
+                  e.currentTarget.click();
+                }
+              }}
+              aria-label={t.openSample}
+              onClick={(e) => {
+                e.preventDefault();
+                setSample({ template: templates[0] });
+              }}
+            >
+              <MailOpen size={18} />
+              {t.open}
+            </a>
           </div>
-          <div className={s.post}>
-            <Letter
-              hint={t.open}
-              label={t.openSample}
-              onOpen={() => setSample({ template: templates[0], fromHero: true })}
-              opening={!!sample?.fromHero}
-            />
-          </div>
-          <a href="#invitations" className={s.down} aria-label={t.gallery}>
-            <ArrowDown />
-          </a>
         </section>
         <Collection lang={lang} onPreview={setSample} />
         <Guide lang={lang} />
         <section className={s.closing}>
-          <picture className={s.scene}>
-            <source media="(max-width: 700px)" srcSet="/night.webp" />
-            <Image src="/evening.webp" alt="" fill unoptimized loading="lazy" fetchPriority="low" />
-          </picture>
           <h2>
             {t.closing[0]} <em>{t.closing[1]}</em>
           </h2>

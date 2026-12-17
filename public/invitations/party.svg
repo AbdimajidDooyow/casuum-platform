@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 411" xmlns:xlink="http://www.w3.org/1999/xlink">
+<defs>
+<path id="star" d="M0-46Q2-4 35 0Q2 4 0 46Q-2 4-35 0Q-2-4 0-46" />
+<g id="meridian" stroke="#4223c9" stroke-width="2" fill="none">
+<ellipse rx="16" ry="78"/><ellipse rx="31" ry="78"/><ellipse rx="46" ry="78"/><ellipse rx="59" ry="78"/><ellipse rx="69" ry="78"/><ellipse rx="76" ry="78"/><path d="M0-78V78"/></g></defs>
+<g transform="translate(150 217) rotate(-26)">
+<circle r="78" fill="#d8ceff" stroke="#4223c9" stroke-width="3"/>
+<use xlink:href="#meridian"/>
+<g stroke="#4223c9" fill="none" stroke-width="2">
+<path d="M-78 0Q0 34 78 0M-76 16Q0 51 76 16M-71 32Q0 68 71 32M-62 47Q0 81 62 47M-51 59Q0 88 51 59M-35 69Q0 85 35 69M-76-16Q0 15 76-16M-71-32Q0-2 71-32M-62-47Q0-20 62-47M-51-59Q0-38 51-59M-35-69Q0-55 35-69"/>
+</g></g><g fill="#4121cc">
+<use xlink:href="#star" x="59" y="161"/>
+<use xlink:href="#star" x="241" y="260"/>
+<use xlink:href="#star" transform="translate(225 144) scale(.52)"/>
+<use xlink:href="#star" transform="translate(63 276) scale(.65)"/>
+<use xlink:href="#star" transform="translate(48 38) scale(.54)"/>
+<use xlink:href="#star" transform="translate(253 36) scale(.45)"/></g>
+<g fill="#efff74"><use xlink:href="#star" x="179" y="177"/><use xlink:href="#star" transform="translate(104 250) scale(.8)"/></g>
+</svg>

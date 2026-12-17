@@ -1,19 +1,18 @@
-# A letter from the coast
+# Casuum invitations
 
-The public homepage follows one invitation from a sunlit waterfront to a gathering after dark. The illustration is an imagined coastal scene. The lighthouse, dhows and paper textures carry through to four postage stamps and a personalized postcard.
+The public route `/` uses a folded invitation mark, Manrope and a violet accent. The invitations carry the expressive type and the color. The app and its editor keep their existing styling.
 
-## Creative direction
+## Design references
 
-Three concepts shaped the design. A wedding radio would have turned celebrations into record sleeves. A family loom would have woven each guest’s name into a textile. The coastal letter won because breaking the seal gives visitors a natural first step and a way to experience a guest’s side of Casuum.
+The product-led storytelling in [Resn’s VanMoof case study](https://assets.awwwards.com/awards/gallery/2020/10/resn-vanmoof.pdf#page=8) and physical transitions in [Codrops’ carousel study](https://tympanus.net/codrops/2025/05/07/on-scroll-3d-carousel/) informed how the invitations move. [Godly](https://godly.design/), [Siteinspire](https://www.siteinspire.com/websites/category/typographic) and [Land-book](https://land-book.com/) were references for typography and pacing.
 
-The typography study drew on [Awwwards](https://www.awwwards.com/websites/typography/) and [Siteinspire’s unusual layouts](https://www.siteinspire.com/websites/category/unusual-layout). [Godly](https://godly.design/) and [Land-book’s illustration collection](https://land-book.com/design/website/illustration) informed the choice to let the scene reach the edges of the screen. The envelope and fan explore physical movement with CSS, informed by [Codrops’ carousel study](https://tympanus.net/codrops/2025/05/07/on-scroll-3d-carousel/), [Unseen Studio](https://unseen.co/) and [Hello Monday](https://www.hellomonday.com/).
+## Behavior
 
-The repeated bands of color take a cue from [Benaadir cloth in the Smithsonian collection](https://africa.si.edu/collection/object/nmafa_2013-2-15). The page uses original illustrations. The local Fraunces and Caveat subsets have their licenses in `src/app/fonts`.
+- The fan renders five items from the studio catalog at a time. Drag, swipe, use the arrow buttons or focus the center design and press the arrow keys. Opening any design shows the studio invitation, including its original artwork. Four have an optional sample cover for comparison. Those cover treatments are exclusive to the homepage.
+- CSS perspective and pointer events handle the cards. GSAP ScrollTrigger loads separately when motion is allowed and straightens the fan as the visitor reaches the controls. There is no continuous animation loop or WebGL requirement. Standard scrolling, keyboard controls and previews work without the animation chunk.
+- The guest walkthrough and the dialog use local examples. They never read private events, issue credentials or submit responses. A sample acceptance can produce a local JPEG souvenir. Sharing opens WhatsApp with the public design key and language in a URL fragment. Guest names and responses stay in the browser.
+- The page links to the existing localized registration and events routes. The navigation switches between English and Somali. Landing copy lives in `src/features/landing/text.ts`.
 
-## Working on the homepage
+## Review
 
-- The static root page loads the landing fonts. The language switch, copy, envelope and gallery live in `src/features/landing`. App styles and authentication stay separate.
-- The public illustrations are pre-rendered WebP files. The phone and desktop scenes use separate compositions. Browsers select one at a time. The opening scene loads first and the evening scene loads lazily.
-- The gallery uses the studio catalog and the same invitation renderer. Only five cards are mounted at a time. The events are examples. The public catalog illustrates designs independently of the availability settings in an organizer’s workspace.
-- A link such as `/#design=garden-letter&lang=so` opens a public preview. Only known catalog keys are accepted. Guest names stay in memory, the postcard is drawn locally and its temporary URL is released on dismissal. No invitation token, guest response or QR credential is created.
-- Use Tab, Enter, Escape, the gallery arrow keys and touch gestures when reviewing changes. Check both languages with reduced motion and review the small-screen layout before changing the headline or the location of the seal.
+Run `pnpm test:e2e tests/e2e/landing.spec.ts` with Chrome installed. Check normal and reduced motion, long names, swipe and keyboard behavior, opening and dismissing shared designs, and the narrow Somali layout. Verify that changes to the shared invitation renderer also work with the homepage covers.
