@@ -168,15 +168,32 @@ test("dragging browses without opening a card and the studio design can be compa
   await sample.getByRole("button", { name: "See studio template" }).click();
   await expect(sample.locator("[data-design]")).toHaveCount(0);
   await page.keyboard.press("Escape");
+});
+
+test("the whole workflow is readable without interacting in both languages", async ({ page }) => {
+  await page.goto("/#how-it-works");
   const guide = page.locator("#how-it-works");
-  await guide.getByLabel("Try a guest name").fill("Rooda");
-  await expect(guide.locator("article")).toContainText("For Rooda");
-  await guide.getByRole("button", { name: /family/ }).click();
-  await expect(guide.getByText("Family guest lists")).toBeVisible();
-  await guide.getByRole("button", { name: /personal link/ }).click();
-  await expect(guide.getByText(/Rooda, you’re invited/)).toBeVisible();
-  await guide.getByRole("button", { name: /Welcome/ }).click();
-  await expect(guide.getByText("Rooda")).toBeVisible();
+  await expect(guide.locator("input, button")).toHaveCount(0);
+  for (const [width, lang] of [
+    [1440, "en"],
+    [820, "en"],
+    [375, "en"],
+    [320, "so"],
+  ] as const) {
+    await page.setViewportSize({ width, height: 800 });
+    if (lang === "so") await page.getByRole("combobox").selectOption(lang);
+    const titles =
+      lang === "en"
+        ? ["Design your invite", "Share a link", "Welcome guests"]
+        : ["Samee casuumaad", "Dir xiriirka", "Soo dhawee martida"];
+    await expect(guide.getByRole("listitem")).toHaveCount(3);
+    for (const title of titles) {
+      await expect(guide.getByRole("heading", { name: title, exact: true })).toBeVisible();
+    }
+    for (const explanation of await guide.locator("li p").all())
+      await expect(explanation).toBeVisible();
+    expect(await guide.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBeTruthy();
+  }
 });
 
 test("sample guest replies update the host list and its filters", async ({ page }) => {

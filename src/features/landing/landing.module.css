@@ -57,10 +57,7 @@
 .openSample,
 .footer a,
 .header nav,
-.guide button,
-.faq summary,
-.row,
-.ticket span {
+.faq summary {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -193,14 +190,13 @@
   border-color: #928aa9;
   background: #f9f8ff;
 }
-.guide,
 .faq {
   width: min(86%, 1190px);
   margin: auto;
   display: grid;
-  grid-template-columns: 1fr 1.1fr;
+  grid-template-columns: 0.75fr 1.25fr;
   gap: 9%;
-  align-items: center;
+  align-items: start;
   padding-block: clamp(70px, 9vw, 158px);
   border-top: 1px solid var(--line);
 }
@@ -214,14 +210,9 @@
   color: var(--primary);
   margin-bottom: 18px;
 }
-.guide ol {
-  margin-top: 42px;
-}
-.guide li,
 .faq details {
   border-bottom: 1px solid var(--line);
 }
-.guide button,
 .faq summary {
   width: 100%;
   padding: 21px 0;
@@ -233,138 +224,19 @@
   line-height: 1.32;
   gap: 18px;
 }
-.guide button span {
-  font-size: 14px;
-  color: #6a6673;
-  font-variant-numeric: tabular-nums;
-}
-.guide button svg,
 .faq summary svg {
   margin-left: auto;
   flex: none;
 }
-.guide button[aria-expanded="true"],
-.guide button[aria-expanded="true"] span,
-.guide button:hover,
 .faq summary:hover {
   color: var(--primary);
 }
-.guide button[aria-expanded="true"] svg {
-  rotate: 180deg;
-}
-.guide li p,
 .faq p {
-  padding: 0 0 26px 36px;
+  padding: 0 0 26px;
   color: #555364;
   line-height: 1.65;
   font-size: 17px;
   font-weight: 500;
-}
-.stage {
-  background: #edeaff;
-  min-height: 580px;
-  align-self: center;
-  width: 100%;
-  aspect-ratio: 0.9;
-  display: grid;
-  place-items: center;
-  border-radius: 24px;
-  overflow: hidden;
-}
-.demo {
-  width: 100%;
-  display: grid;
-  place-items: center;
-}
-.mini,
-.sample,
-.chat,
-.ticket {
-  box-shadow:
-    0 24px 48px #2a164524,
-    0 4px 8px #2114370f;
-  border-radius: 18px;
-  background: white;
-  overflow: hidden;
-  width: min(76%, 340px);
-  padding: 26px;
-  transform: rotate(-5deg);
-}
-.mini {
-  padding: 0;
-  width: min(58%, 305px);
-  border-radius: 10px;
-}
-.sample strong,
-.chat b,
-.ticket strong {
-  font-size: 24px;
-  line-height: 1.15;
-  letter-spacing: -0.055em;
-  display: block;
-  margin: 12px 0 26px;
-}
-.stage[data-step="1"] {
-  background: #ffdfcf;
-}
-.row {
-  border-top: 1px solid var(--line);
-  padding: 16px 0;
-  font-size: 18px;
-}
-.row b {
-  background: #e9e1ff;
-  color: #512ab7;
-  width: 36px;
-  line-height: 36px;
-  text-align: center;
-  border-radius: 50%;
-}
-.row span {
-  margin-left: auto;
-  font-size: 14px;
-}
-.stage[data-step="2"] {
-  background: #c4efd9;
-}
-.chat {
-  background: #f7fff8;
-  transform: rotate(4deg);
-  border-bottom-right-radius: 0;
-}
-.chat p {
-  margin-top: 32px;
-  font-size: 20px;
-}
-.chat b {
-  margin: 12px 0;
-}
-.chat span {
-  color: #27744b;
-}
-.stage[data-step="3"] {
-  background: #272334;
-}
-.ticket {
-  width: min(70%, 275px);
-  text-align: center;
-}
-.ticket span {
-  font-size: 15px;
-  color: #336f53;
-}
-.ticket strong {
-  font-size: 32px;
-  margin: 28px 0 0;
-}
-.ticket > svg {
-  margin: 26px auto 6px;
-  border-top: 2px dashed var(--line);
-  padding-top: 18px;
-}
-.faq {
-  align-items: start;
-  grid-template-columns: 0.75fr 1.25fr;
 }
 .faq summary::-webkit-details-marker {
   display: none;
@@ -374,9 +246,6 @@
 }
 .faq [open] svg {
   rotate: 45deg;
-}
-.faq p {
-  padding-left: 0;
 }
 .closing {
   text-align: center;
@@ -407,7 +276,6 @@
   .action,
   .openSample,
   .app,
-  .guide button svg,
   .faq summary svg {
     transition:
       background 0.22s,
@@ -418,18 +286,6 @@
   .openSample:hover,
   .app:hover {
     transform: translateY(-3px);
-  }
-  .demo {
-    animation: enter 0.48s cubic-bezier(0.2, 0.74, 0.21, 1);
-  }
-  .stage {
-    transition: background 0.4s;
-  }
-}
-@keyframes enter {
-  from {
-    transform: translateY(12%) rotate(6deg);
-    opacity: 0;
   }
 }
 @media (max-width: 1020px) {
@@ -443,13 +299,9 @@
   .header nav {
     left: 47%;
   }
-  .guide,
   .faq {
     width: 90%;
     gap: 5%;
-  }
-  .stage {
-    min-height: 500px;
   }
 }
 @media (max-width: 1100px) {
@@ -488,21 +340,10 @@
   .hero:lang(so) h1 {
     font-size: 7vw;
   }
-  .guide,
   .faq {
     grid-template-columns: 1fr;
     gap: 34px;
     max-width: 640px;
-  }
-  .guide ol {
-    margin-top: 22px;
-  }
-  .stage {
-    aspect-ratio: 1.3;
-    min-height: 0;
-  }
-  .mini {
-    width: 42%;
   }
   .home h2 {
     font-size: clamp(38px, 7.6vw, 56px);
@@ -578,23 +419,9 @@
   .footer a:nth-child(2) {
     margin-right: 16px;
   }
-  .guide,
   .faq {
     padding-block: 50px;
   }
-  .stage {
-    aspect-ratio: 1;
-    min-height: 350px;
-  }
-  .mini {
-    width: 55%;
-  }
-  .sample,
-  .chat,
-  .ticket {
-    padding: 16px;
-  }
-  .guide li p,
   .faq p {
     font-size: 16px;
   }
@@ -627,27 +454,6 @@
     display: none;
   }
 }
-.tryName {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 0 0 22px 36px;
-  font-size: 14px;
-  font-weight: 700;
-}
-.tryName input {
-  width: 44%;
-  padding: 11px 14px;
-  border-radius: 9px;
-  border: 1px solid #b6b2c6;
-  font-size: 16px;
-}
-.tryName input::placeholder {
-  color: #686377;
-}
-.demo {
-  overflow-wrap: anywhere;
-}
 @media (min-width: 901px) and (max-height: 800px) {
   .hero {
     padding-top: 28px;
@@ -670,9 +476,6 @@
   .openSample,
   .actions a {
     padding-inline: 12px;
-  }
-  .tryName {
-    margin-left: 0;
   }
 }
 @media (max-width: 365px) {
