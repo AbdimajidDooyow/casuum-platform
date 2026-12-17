@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+:root {
+  --paper: #faf6ef;
+  --paper-light: #fffaf3;
+  --ink: #291718;
+  --muted: #634d4c;
+  --wine: #862e41;
+  --wine-dark: #401b28;
+  --rose: #e8cecd;
+  --rule: #ddcbc4;
+  --section-width: 90rem;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans), Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 5px;
+}
+
+::selection {
+  background: #e9b8c2;
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}

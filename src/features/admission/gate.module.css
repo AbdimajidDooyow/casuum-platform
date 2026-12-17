@@ -1,0 +1,44 @@
+﻿.gate {
+  width: min(100%, 39rem);
+  margin: 0 auto;
+  padding-block: 1.5rem;
+  display: grid;
+  gap: 1.4rem;
+}
+.gate form,
+.gate section {
+  min-width: 0;
+}
+.gate h2 {
+  margin-bottom: 0.65rem;
+  overflow-wrap: anywhere;
+}
+.gate button {
+  min-height: 48px;
+}
+.scan {
+  display: grid;
+  gap: 0.65rem;
+}
+.camera {
+  display: block;
+  width: 100%;
+  max-height: 18rem;
+  object-fit: contain;
+  background: var(--leaf);
+}
+.result {
+  border: 1px solid var(--line);
+  padding: clamp(1rem, 4vw, 1.6rem);
+}
+.match {
+  width: 100%;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  color: var(--leaf-mid);
+}

@@ -1,0 +1,97 @@
+﻿.guest {
+  max-width: 72rem;
+  margin: auto;
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  align-items: start;
+  gap: clamp(2rem, 7vw, 6rem);
+  padding: clamp(1rem, 6vw, 5rem);
+}
+.art {
+  animation: open 0.45s ease-out both;
+}
+.reply {
+  padding-block: 1rem;
+  min-width: 0;
+}
+.reply h1 {
+  overflow-wrap: anywhere;
+}
+.reply h2 {
+  margin-block: 1rem;
+}
+.pass {
+  border-top: 1px solid var(--line);
+  margin-top: 2rem;
+}
+.pass img {
+  max-width: 100%;
+  height: auto;
+}
+@keyframes open {
+  from {
+    opacity: 0.25;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (max-width: 680px) {
+  .guest {
+    grid-template-columns: 1fr;
+  }
+  .art {
+    max-width: 28rem;
+    width: 100%;
+    margin: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .art {
+    animation: none;
+  }
+}
+@media print {
+  .guest {
+    display: block;
+    padding: 0;
+  }
+  .art {
+    max-width: 110mm;
+    margin: auto;
+  }
+  .reply form,
+  .reply button,
+  .reply h2:not(.pass h2) {
+    display: none;
+  }
+  .pass {
+    break-inside: avoid;
+  }
+  .art,
+  .pass {
+    print-color-adjust: exact;
+  }
+}
+.envelope {
+  display: grid;
+  justify-items: center;
+  gap: 1.25rem;
+  text-align: center;
+  padding: clamp(2rem, 12vw, 6rem) 1.25rem;
+  margin: clamp(1rem, 6vw, 4rem) auto;
+  width: min(calc(100% - 2rem), 36rem);
+  background: var(--leaf);
+  border: 5px double #bba974;
+  color: #fbf8f1;
+  overflow-wrap: anywhere;
+}
+.envelope button {
+  background: #fbf8f1;
+  color: var(--leaf);
+}
+.envelope button:hover {
+  background: #ebe2ce;
+}

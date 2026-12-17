@@ -1,0 +1,30 @@
+import { notFound } from "next/navigation";
+import { BookHeader, BookCover } from "@/components/event-book";
+import { AuthForm, type AuthMode } from "@/features/auth/auth-form";
+import { isLocale } from "@/i18n/locale";
+import s from "@/components/event-book.module.css";
+export const metadata = { title: "Casuum · Account", robots: { index: false, follow: false } };
+export default async function AuthPage({
+  params,
+}: {
+  params: Promise<{ lang: string; mode: string }>;
+}) {
+  const { lang, mode } = await params;
+  if (!isLocale(lang) || !["login", "register", "recover", "reset"].includes(mode)) notFound();
+  return (
+    <>
+      <BookHeader locale={lang} switchPath={"auth/" + mode} />
+      <main className={s.auth} id="content" tabIndex={-1}>
+        <BookCover locale={lang} />
+        <AuthForm
+          mode={mode as AuthMode}
+          locale={lang}
+          localInbox={
+            process.env.NODE_ENV === "development" &&
+            process.env.NEXT_PUBLIC_SUPABASE_URL === "http://127.0.0.1:57421"
+          }
+        />
+      </main>
+    </>
+  );
+}

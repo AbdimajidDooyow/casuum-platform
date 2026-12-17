@@ -1,0 +1,278 @@
+.letterpress {
+  position: relative;
+  min-width: 0;
+}
+
+.letterTrigger {
+  display: block;
+  width: 100%;
+  color: #fff0de;
+}
+
+.letterStage {
+  --envelope: #a25264;
+  --flap: #b86772;
+  --edge: #e4a7a0;
+
+  display: grid;
+  align-items: end;
+  padding: 15% 6% 6%;
+}
+
+.envelope {
+  display: block;
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  aspect-ratio: 1.64;
+  perspective: 1000px;
+  transform: rotate(-8deg);
+  transition: transform 320ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.letterTrigger:hover .envelope {
+  transform: rotate(-6deg) translateY(-3px);
+}
+
+.envelopeBack {
+  position: absolute;
+  inset: 0;
+  background: var(--envelope);
+  box-shadow:
+    0 1.65rem 3.8rem #230b16a3,
+    inset 0 0 0 1px #efd0b832;
+}
+
+.envelopeFront {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+}
+
+.envelopePocket {
+  fill: var(--envelope);
+}
+.envelopeSeams {
+  stroke: var(--edge);
+  opacity: 0.66;
+}
+.envelopeKeyline {
+  stroke: var(--edge);
+  opacity: 0.41;
+}
+
+.envelopeFlap {
+  position: absolute;
+  z-index: 3;
+  inset: 0 0 auto;
+  height: 58%;
+  transform-origin: 50% 0;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  background: repeating-linear-gradient(93deg, #fff2df04 0 1px, transparent 1px 5px), var(--flap);
+  border-top: 1px solid var(--edge);
+}
+
+.letterCard {
+  position: absolute;
+  z-index: 1;
+  inset: 10% auto auto 27%;
+  width: 46%;
+  pointer-events: none;
+}
+
+.letterStage[data-open="true"] .letterCard {
+  z-index: 4;
+}
+
+.letterCard .artwork {
+  aspect-ratio: 1 / 1.14;
+  box-shadow: 0 0.9rem 2rem #2a101a51;
+}
+
+.seal {
+  display: grid;
+  position: absolute;
+  z-index: 5;
+  place-items: center;
+  inset: 54% auto auto 50%;
+  translate: -50% -50%;
+  width: 13%;
+  aspect-ratio: 1;
+  border-radius: 48% 49% 45% 53%;
+  border: 1px solid #e2a19a;
+  background: #6e2640;
+  box-shadow:
+    0 0.35rem 0.6rem #2b091b5c,
+    inset 0 0 0 0.2rem #963f54;
+  color: #f4c6a9;
+}
+
+.seal svg {
+  width: 75%;
+  stroke: currentColor;
+  stroke-width: 1.1;
+}
+
+.envelopeRecipient {
+  position: absolute;
+  z-index: 2;
+  inset: auto 3% 11%;
+  color: #fff2df;
+  font:
+    italic 600 clamp(1.05rem, 2.05vw, 2.2rem) / 1 var(--font-editorial),
+    Georgia,
+    serif;
+  letter-spacing: 0.012em;
+}
+
+.letterLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 2.75rem;
+  font-weight: 700;
+  font-size: 0.84rem;
+}
+
+.letterTrigger:focus-visible {
+  outline: none;
+}
+
+.letterTrigger:focus-visible .letterLabel {
+  outline: 2px solid currentColor;
+  outline-offset: 0;
+  padding-inline: 0.3rem;
+}
+
+.letterStage[data-open="true"] + .letterLabel .letterArrow {
+  rotate: 180deg;
+}
+
+.letterTrigger:hover .letterLabel {
+  text-decoration: underline;
+  text-underline-offset: 0.27em;
+}
+
+.artwork {
+  display: grid;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1.43;
+  isolation: isolate;
+  container-type: inline-size;
+  overflow: clip;
+  background: #fbefda;
+  color: #862e41;
+}
+
+.artwork > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.artworkText {
+  z-index: 1;
+  align-self: center;
+  display: grid;
+  justify-items: center;
+  gap: 6.4cqw;
+  padding-inline: 16%;
+  text-align: center;
+}
+
+.artworkText span {
+  font-size: max(5px, 3.3cqw);
+  line-height: 1.24;
+  font-weight: 750;
+  letter-spacing: 0.115em;
+  text-transform: uppercase;
+}
+
+.artworkText strong {
+  font:
+    italic 600 23cqw / 0.78 var(--font-editorial),
+    Georgia,
+    serif;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.invitationDate::before {
+  display: block;
+  width: 1.8em;
+  margin: 0 auto 0.65em;
+  border-top: 1px solid currentColor;
+  content: "";
+  opacity: 0.6;
+}
+
+.artwork[data-design="midnight"] {
+  background: #482237;
+  color: #efcf9f;
+}
+.artwork[data-design="midnight"] strong {
+  font-style: normal;
+}
+.artwork[data-design="blue"] {
+  background: #dfedf2;
+  color: #264e73;
+}
+.artwork[data-design="blue"] .artworkText {
+  justify-items: start;
+  text-align: start;
+  padding-inline: 19%;
+}
+.artwork[data-design="blue"] strong {
+  font-size: 20cqw;
+}
+.artwork[data-design="blue"] .invitationDate::before {
+  margin-inline: 0;
+}
+.artwork[data-design="commencement"] {
+  background: #f4e6c8;
+  color: #6a452a;
+}
+.artwork[data-design="commencement"] strong {
+  font-style: normal;
+  font-weight: 700;
+  font-size: 18cqw;
+}
+.artwork[data-design="assembly"] {
+  background: #e3ecdf;
+  color: #233e2f;
+}
+.artwork[data-design="assembly"] .artworkText {
+  padding-inline: 12% 29%;
+  justify-items: start;
+  text-align: start;
+  gap: 4cqw;
+}
+.artwork[data-design="assembly"] strong {
+  font:
+    650 12cqw / 0.9 var(--font-sans),
+    sans-serif;
+  letter-spacing: -0.085em;
+  text-wrap: initial;
+  overflow-wrap: normal;
+}
+.artwork[data-design="assembly"] .invitationDate::before {
+  margin-inline: 0;
+}
+
+@media (max-width: 700px) {
+  .letterStage {
+    padding: 16% 7% 5%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .envelope {
+    transition: none;
+  }
+}

@@ -1,0 +1,271 @@
+# Casuum Development Tasks
+
+## Phase 00 — Frontend Foundation
+
+- [x] Initialize the App Router project and local Git repository.
+- [x] Configure strict TypeScript, Tailwind CSS v4, CSS Modules, ESLint, and Prettier.
+- [x] Prepare source and asset directories and document development conventions.
+- [x] Verify installation, development serving, type checking, linting, formatting, and production build.
+
+## Phase 01 — Landing Page
+
+- [x] Establish the initial brand identity, palette, and typography.
+- [x] Build the invitation collection, interactive planning walkthrough, and sample guest flows.
+- [x] Review desktop, tablet, and mobile layouts.
+- [x] Verify linting, formatting, type checking, and production build.
+- [ ] Final landing page redesign — postponed until the product is complete.
+
+## Phase 02 — Infrastructure and Database
+
+- [x] Inspect the existing project and development environment.
+- [x] Initialize local Supabase using Docker Desktop and Supabase CLI.
+- [x] Configure isolated containers, ports, networks, and persistent storage.
+- [x] Configure local environment variables and `.env.example`.
+- [x] Design a scalable PostgreSQL database schema.
+- [x] Implement version-controlled SQL migrations.
+- [x] Implement foreign keys, constraints, indexes, and database functions.
+- [x] Configure Row Level Security and storage policies.
+- [x] Generate TypeScript database types.
+- [x] Create development seed data and test accounts.
+- [x] Automate database startup, shutdown, migrations, and type generation.
+- [x] Verify database persistence and service connectivity.
+
+Phase 02 verification on 14 December 2026 used PostgreSQL 17 and four real Supabase Auth accounts. The Casuum-only Compose stack preserved its seeded event across a stop and start. Windows showed loopback-only listeners on 57421, 57422, and 57424. The integration suite passed its four scenarios, including simultaneous admission, capacity reservations, and private storage. The original CLI bootstrap volumes are retained offline.
+
+## Phase 03 — Application Design System
+
+- [x] Establish an original, premium application visual identity.
+- [x] Design responsive application layouts and navigation.
+- [x] Create typography, color, spacing, and motion systems.
+- [x] Build accessible, custom UI components.
+- [x] Design forms, tables, dialogs, menus, and notifications.
+- [x] Design loading, empty, error, and success states.
+- [x] Establish English and Somali translation infrastructure.
+- [x] Review rendered components on desktop and mobile.
+
+## Phase 04 — Authentication and Onboarding
+
+- [x] Implement Supabase registration and login.
+- [x] Implement email verification and password recovery.
+- [x] Implement secure sessions and protected routes.
+- [x] Create simple, welcoming onboarding.
+- [x] Implement profile management and account settings.
+- [x] Implement language preferences.
+- [x] Implement logout and account deletion workflows.
+- [x] Verify authentication and authorization boundaries.
+
+On 14 December 2026 the local Chrome account journey passed registration, Mailpit confirmation, profile and language updates, logout, recovery, keyboard dialog dismissal, account closure and a refused sign-in for the closed account. Browser checks passed at 320, 390, 768, 1280 and 1440 pixels. The local Supabase integration suite passed all four scenarios. Human review of Somali wording is pending.
+
+## Phase 05 — Event Workspace
+
+- [x] Build a premium, approachable application home.
+- [x] Implement a simple three-step event creation experience.
+- [x] Support weddings, engagements, birthdays, graduations, dinners, corporate events, conferences, and other occasions.
+- [x] Implement event details, venue, date, time, timezone, and capacity.
+- [x] Implement event-specific navigation.
+- [x] Support draft, published, completed, canceled, and archived events.
+- [x] Implement event editing and management.
+- [x] Display meaningful event progress and next actions.
+
+## Phase 06 — Invitation Templates
+
+- [x] Establish a reusable invitation rendering architecture.
+- [x] Create at least 20 original, professionally designed templates.
+- [x] Include diverse styles and occasion categories.
+- [x] Build a premium template browsing experience.
+- [x] Implement template categories, filters, and previews.
+- [x] Ensure invitation designs work beautifully on mobile.
+- [x] Implement template versioning.
+- [x] Protect existing published invitations from template changes.
+
+## Phase 07 — Invitation Design Studio
+
+- [x] Build an intuitive, template-based customization studio.
+- [x] Implement live invitation previews.
+- [x] Support editable text, colors, curated fonts, photos, and event details.
+- [x] Support optional invitation sections.
+- [x] Implement automatic draft saving.
+- [x] Implement reset and change recovery.
+- [x] Implement mobile and desktop previews.
+- [x] Implement invitation publishing.
+- [x] Validate uploaded assets and invitation configurations.
+
+On 15 December 2026 Chrome checked all 20 templates at 320 px with long invitation text. The studio verified both proof sizes and checked the layout at 768 px and 1366 px.
+
+## Phase 08 — Guest Management
+
+- [x] Implement individual and bulk guest creation.
+- [x] Implement guest editing and removal with history protection.
+- [x] Implement guest groups and contact details.
+- [x] Support permitted attendee counts and additional guests.
+- [x] Implement server-side search, sorting, filtering, and pagination.
+- [x] Implement CSV import with validation and preview.
+- [x] Implement CSV export and duplicate detection.
+- [x] Track invitation, response, and attendance statuses.
+- [x] Build an excellent mobile guest management experience.
+
+On 15 December 2026 Chrome verified search by contact, reply filtering, sorting, pagination, editing, and removal on a 320 px viewport. The Supabase integration suite verified event and role isolation, invitation creation and revocation, and preservation of reply and admission counts after removal. Earlier links with incomplete historical metadata display as 'Earlier link on file'.
+
+## Phase 09 — Family Collaboration and Permissions
+
+- [x] Implement event owner, co-organizer, inviter, gate staff, and platform administrator roles.
+- [x] Implement secure collaborator invitations.
+- [x] Implement individual guest invitation allowances.
+- [x] Allow family members to create personalized invitations within their assigned limits.
+- [x] Display allocated, used, and remaining allowances.
+- [x] Implement allowance adjustments and unused capacity transfers.
+- [x] Implement collaborator access revocation.
+- [x] Enforce event capacity and invitation allowances atomically in PostgreSQL.
+- [x] Prevent simultaneous requests from exceeding available capacity.
+- [x] Verify role permissions and cross-event data isolation.
+
+## Phase 10 — Digital Invitations and Sharing
+
+- [x] Generate secure, unique personalized invitation links.
+- [x] Build beautiful, account-free guest invitation pages.
+- [x] Implement personalized guest names and attendee limits.
+- [x] Implement tasteful interactive invitation reveals.
+- [x] Implement WhatsApp sharing.
+- [x] Implement link copying and native device sharing.
+- [x] Implement downloadable invitation representations.
+- [x] Implement invitation revocation and credential replacement.
+- [x] Track actual invitation activity without fabricating delivery status.
+- [x] Protect guest privacy and private event information.
+
+## Phase 11 — Guest Responses
+
+- [x] Implement account-free attendance confirmation.
+- [x] Implement acceptance and decline responses.
+- [x] Support permitted attendee counts.
+- [x] Implement additional guest requests and organizer approval.
+- [x] Support response changes and deadlines.
+- [x] Provide accurate guest response summaries.
+- [x] Enforce capacity rules for additional attendees.
+
+On 15 December 2026 the local PostgreSQL suite verified email-bound team codes, role isolation, and concurrent transfers and guest writes. It also checked link replacement, first-open tracking, revocation, response deadlines, and rejection of extra places above either capacity limit. Chrome exercised a family invitation and an account-free reply with organizer approval. Actual message delivery and the operating system’s native share chooser are outside the browser test.
+
+## Phase 12 — Digital Passes and Event Admission
+
+- [x] Generate secure QR-based entry passes.
+- [x] Build a dedicated mobile-first gate staff interface.
+- [x] Implement camera-based QR scanning.
+- [x] Implement manual guest lookup.
+- [x] Validate invitation status, event, and remaining admissions.
+- [x] Support partial group admission.
+- [x] Prevent duplicate and excessive admission using database transactions.
+- [x] Implement idempotent check-in operations.
+- [x] Implement real-time attendance updates.
+- [x] Implement permission-controlled, auditable admission corrections.
+- [x] Handle unstable internet connections and failed requests.
+- [x] Verify simultaneous scanning and admission integrity.
+
+On 15 December 2026 Chrome verified QR decoding from browser camera frames, denied camera permission, invalid passes, partial and duplicate scans, recovery after a lost response, and live attendance in a second browser context. Real PostgreSQL requests verified concurrent admissions and owner-only corrections with an audit record. Physical camera hardware was outside the browser test. The local load run recorded all 30 admissions with 10 concurrent workers and verified the final total.
+
+## Phase 13 — Seating and Notifications
+
+- [x] Implement optional seating groups and table management.
+- [x] Implement guest seating assignments.
+- [x] Enforce seating capacity.
+- [x] Implement seating search and export.
+- [x] Implement useful in-app notifications.
+- [x] Implement relevant event activity history.
+- [x] Use real-time updates selectively.
+
+Chrome verified seating assignment, table search, CSV export, and notifications for extra-place requests. PostgreSQL rejected concurrent overbooking, out-of-event access, and changes that would shrink or remove occupied tables.
+
+## Phase 14 — Analytics and Reporting
+
+- [x] Implement accurate event capacity reporting.
+- [x] Display invited, confirmed, declined, and admitted attendee counts.
+- [x] Display remaining capacity and expected arrivals.
+- [x] Implement attendance reporting by inviter.
+- [x] Implement useful response and attendance trends.
+- [x] Implement database-side aggregation.
+- [x] Implement report exports.
+- [x] Verify all reported metrics against actual database records.
+
+The report and CSV share one database snapshot per request. Integration tests reconciled the summary and daily activity with guest records and the admission ledger, including removed guests and corrections. Reply history before this migration contains the last stored reply per invitation.
+
+## Phase 15 — Billing and Monetization
+
+- [x] Implement configurable pay-per-event packages.
+- [x] Implement package prices, capabilities, and guest limits.
+- [x] Implement event entitlements.
+- [x] Implement manual mobile money payment verification.
+- [x] Implement payment approval and rejection.
+- [x] Implement payment history and billing records.
+- [x] Prevent duplicate payment processing.
+- [x] Prepare future payment provider integration interfaces.
+- [x] Keep development payment simulations isolated from production.
+
+On 16 December 2026, the local Supabase and Chrome tests covered independent manual approval and rejection, all four simulator outcomes and payment history. Eight simultaneous confirmations produced one activation and one final transaction. A pending order retained its original price and limit after a catalog change. Rollback checks verified disabled tools, a feature-only upgrade, and rejection of service-role simulation without the local cluster binding. A separate Chrome check against the production build found manual review and no simulator controls. WAAFI remains a future integration. See [Event billing](docs/billing.md).
+
+## Phase 16 — Platform Administration
+
+- [x] Build a secure platform administration workspace.
+- [x] Implement user and event administration.
+- [x] Implement template administration.
+- [x] Implement package and pricing management.
+- [x] Implement payment verification tools.
+- [x] Implement account status management.
+- [x] Implement customer support tools.
+- [x] Implement platform audit and operational visibility.
+- [x] Verify privileged access and administrator permissions.
+
+On 16 December 2026, the local suite passed 15 unit tests, 24 Supabase integration checks and 13 Chrome scenarios. The expanded billing and admin rerun also passed, including SOS pricing, receipt rejection, account suspension and restoration, support replies, event restoration and audit history. PostgreSQL checks covered protected accounts, denied directory access, payment isolation, concurrent review and withdrawal, and template pausing without changing published editions. Browser reviews included 320, 390, 768, 1280, 1366 and 1440 px. Somali wording still needs human review.
+
+## Phase 17 — Security and Performance
+
+- [x] Audit authentication and authorization.
+- [x] Audit all Row Level Security and storage policies.
+- [x] Verify cross-user and cross-event isolation.
+- [x] Audit invitation credentials and public endpoints.
+- [x] Implement rate limiting and abuse protection.
+- [x] Verify file upload security and input validation.
+- [x] Audit database transactions and concurrency.
+- [x] Optimize database indexes and query patterns.
+- [x] Verify pagination, aggregation, and caching.
+- [x] Optimize images, fonts, client bundles, and rendering.
+- [x] Execute realistic load and concurrency tests.
+- [x] Document measured performance and limitations.
+
+On 16 December 2026 the audit checked 22 live RLS and Storage policies, role grants, payment isolation, authenticated operations and guest credentials. The fixes bound admission retries to the original request, added abuse limits, kept payment limits atomic across events, scoped the event book, and improved guest search, capacity calculations and realtime refresh behavior. Both local load runs reconciled 3,004 guests and 750 admissions. See the [security and performance audit](docs/security-performance-audit.md) for measurements and limits.
+
+## Phase 18 — Complete Product Verification
+
+- [x] Execute unit tests.
+- [x] Execute PostgreSQL integration tests.
+- [x] Execute complete Playwright end-to-end workflows.
+- [x] Verify all user roles and permission boundaries.
+- [x] Test failure scenarios and edge cases.
+- [x] Verify English and Somali interfaces.
+- [x] Review actual rendered screens at mobile, tablet, and desktop sizes.
+- [x] Address visual and usability issues found in review within the requested scope.
+- [x] Verify accessibility and reduced-motion support.
+- [x] Verify linting, formatting, strict TypeScript, and production build.
+- [x] Resolve critical defects before declaring completion.
+
+Verification on 16 December 2026 passed 15 unit tests, 27 Supabase integration tests, the SQL policy audit and three rollback checks. After the fixes and targeted reruns, all 15 Chrome scenarios passed together in one full run (3.7 minutes). The browser tests included camera fallback, a lost admission response, offline recovery, invalid image rejection, and a 320 px Somali invitation with reduced motion on a throttled connection. Review covered 320 to 1440 px. The production build, production payment isolation check, strict type check, lint and formatting passed. Major design work remains deferred. Phase 19 still covers deployment readiness. Physical device and assistive technology checks and human review of Somali wording remain open limitations.
+
+## Phase 19 — Deployment Readiness
+
+- [ ] Prepare production environment configuration.
+- [ ] Document hosted Supabase setup and migration procedures.
+- [ ] Document production authentication and storage configuration.
+- [ ] Implement and verify database backup and recovery procedures.
+- [ ] Prepare application deployment configuration.
+- [ ] Document startup, shutdown, and maintenance commands.
+- [ ] Document architecture, business rules, security, and testing.
+- [ ] Document known limitations and external requirements.
+- [ ] Produce a factual final implementation report.
+- [ ] Await explicit authorization before cloud deployment or paid infrastructure.
+
+## Phase 20 — Final Landing Page Redesign
+
+Deferred until the functional product has been completed and reviewed.
+
+- [ ] Establish an exceptional final creative direction.
+- [ ] Redesign the public landing page using actual product experiences.
+- [ ] Showcase real invitation templates and application functionality.
+- [ ] Refine branding, typography, composition, and motion.
+- [ ] Verify responsive design, accessibility, and performance.

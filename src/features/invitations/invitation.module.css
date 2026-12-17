@@ -1,0 +1,191 @@
+.paper {
+  width: 100%;
+  container-type: inline-size;
+}
+.sheet {
+  min-block-size: 137cqi;
+  padding: 9cqi 8cqi;
+  background: var(--stock);
+  color: var(--print);
+  width: 100%;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(0.6rem, 4cqi, 1.75rem);
+  line-height: 1.1;
+  text-align: center;
+  overflow: hidden;
+  isolation: isolate;
+}
+.sheet:after {
+  content: "";
+  position: absolute;
+  inset: 3.6cqi;
+  border: 1px solid currentColor;
+  opacity: 0.48;
+  pointer-events: none;
+  z-index: -1;
+}
+.occasion,
+.date,
+.venue {
+  font:
+    600 clamp(0.75rem, 3cqi, 1rem)/1.4 var(--font-sans),
+    sans-serif;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.art {
+  width: 57%;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+}
+.art svg {
+  width: 100%;
+  height: auto;
+}
+.title {
+  font:
+    500 clamp(16px, 12cqi, 64px)/0.94 var(--face, var(--font-editorial)),
+    serif;
+  letter-spacing: -0.055em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.message {
+  font:
+    500 clamp(0.95rem, 3.8cqi, 1.32rem)/1.3 var(--font-editorial),
+    serif;
+  overflow-wrap: anywhere;
+  max-width: 32ch;
+  white-space: pre-line;
+}
+.meta {
+  display: grid;
+  gap: 0.55em;
+}
+.venue {
+  font-size: clamp(0.75rem, 2.6cqi, 0.95rem);
+  letter-spacing: 0.04em;
+}
+.photo {
+  object-fit: cover;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+}
+.photoFrame {
+  display: block;
+  width: 32%;
+  aspect-ratio: 1.4;
+  position: relative;
+  overflow: hidden;
+}
+.arch:after {
+  border-radius: 48% 48% 0 0;
+  inset: 5cqi;
+}
+.arch {
+  padding-top: 13cqi;
+}
+.arch .title {
+  font-style: italic;
+}
+.frame:before {
+  content: "";
+  position: absolute;
+  inset: 5cqi;
+  border: 1px solid var(--accent);
+  z-index: -1;
+  opacity: 0.7;
+}
+.frame .art {
+  width: 42%;
+}
+.frame .title {
+  font-variant: small-caps;
+}
+.column:after {
+  inset: 5cqi 9cqi;
+  border-inline: 0;
+}
+.column .art {
+  width: 79%;
+}
+.column .title {
+  font-style: italic;
+}
+.poster {
+  align-items: flex-start;
+  text-align: left;
+  justify-content: flex-start;
+}
+.poster:after {
+  border: 0;
+  border-top: 3px solid var(--accent);
+  inset: 5cqi 8cqi;
+}
+.poster .title {
+  font-family: var(--face, var(--font-sans)), sans-serif;
+  font-weight: 700;
+  order: 1;
+  font-size: 12cqi;
+}
+.poster :is(.art, .photoFrame) {
+  order: 2;
+  width: 70%;
+}
+.poster .message {
+  order: 3;
+}
+.poster .meta {
+  order: 4;
+  margin-top: auto;
+}
+.side {
+  padding-left: 22cqi;
+  align-items: flex-start;
+  text-align: left;
+}
+.side:after {
+  left: 17%;
+  border-width: 0 0 0 1px;
+}
+.side .occasion {
+  writing-mode: vertical-rl;
+  position: absolute;
+  left: 6%;
+  top: 9cqi;
+}
+.side .art {
+  width: 95%;
+}
+.side .title {
+  font-size: 13cqi;
+}
+.side .meta {
+  padding-top: 8%;
+  border-top: 1px solid currentColor;
+  width: 100%;
+}
+.ticket:after {
+  inset: 4cqi;
+  border-style: dashed;
+}
+.ticket .meta {
+  width: 118%;
+  padding: 6% 8% 0;
+  border-top: 1px dashed currentColor;
+}
+.ticket .title {
+  font-weight: 700;
+  letter-spacing: -0.065em;
+}
+.ticket .art {
+  width: 64%;
+}
