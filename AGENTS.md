@@ -508,3 +508,34 @@ Before final delivery, verify linting, formatting, type checking, automated test
 Report factual results and remaining limitations.
 
 Casuum must achieve both exceptional design and reliable engineering. Neither is a substitute for the other.
+
+## Creative Identity and Design Philosophy
+
+Casuum is a contemporary, expressive technology brand that celebrates bringing people together.
+
+Our design philosophy:
+
+- Warm, but not sentimental.
+- Artistic, but not ornamental.
+- Playful, but not childish.
+- Bold, but not overwhelming.
+- Professional, but not corporate.
+- Somali-inspired, but not overly themed.
+- Sophisticated, but not obsessed with luxury.
+- Simple to use, but never visually boring.
+- Interactive, but never distracting.
+- Distinctive, but never unnecessarily complicated.
+
+Design with personality, purpose, balance and exceptional craftsmanship.
+
+Use expressive typography, intentional colors, original compositions, meaningful interactions and beautiful product visuals.
+
+Avoid both extremes: sterile minimalism and overwhelming maximalism.
+
+Do not confuse simplicity with emptiness, creativity with decoration, or sophistication with luxury.
+
+Make the product itself the primary visual experience.
+
+Every screen should feel intentionally designed by a talented human who understands the brand, the customer and the purpose of the interface.
+
+Apply this philosophy consistently across the landing page, invitation templates, design studio, application workspace and guest experience.

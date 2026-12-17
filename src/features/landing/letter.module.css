@@ -1,0 +1,227 @@
+.letter {
+  display: block;
+  position: relative;
+  width: var(--letter-width);
+  aspect-ratio: 1.57;
+  margin-inline: auto;
+  perspective: 1300px;
+  -webkit-tap-highlight-color: transparent;
+}
+.envelope,
+.inside,
+.sides,
+.fold,
+.flap,
+.note {
+  position: absolute;
+  inset: 0;
+  border-radius: 1.1% / 1.8%;
+}
+.envelope {
+  transform: rotate(-7deg);
+  box-shadow:
+    0 2px 1px #a06f39,
+    0 5px 4px #291b0e35,
+    -5px 18px 23px #09281f40,
+    -10px 32px 40px #00333244;
+  background: #ebcea2;
+  transition: transform 0.6s cubic-bezier(0.22, 0.85, 0.23, 1.14);
+}
+.envelope:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url(/fibre.webp);
+  mix-blend-mode: multiply;
+  opacity: 0.135;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.inside {
+  background: repeating-linear-gradient(
+    45deg,
+    #b34b28 0 6px,
+    #f5a73a 6px 8px,
+    #ef6f39 8px 13px,
+    #fff0be 13px 15px,
+    #00736c 15px 18px
+  );
+}
+.note {
+  inset: 3% 4%;
+  padding: 6%;
+  background: #fffbec;
+  box-shadow:
+    inset 0 0 0 6px #fff5d6,
+    inset 0 0 0 7px #dc962e;
+  color: var(--tomato);
+}
+.note svg {
+  width: 14%;
+  margin: auto;
+}
+.sides {
+  background: linear-gradient(140deg, #f9e8c4, #ead0a1 47%, #fff3d6 75%);
+  clip-path: polygon(0 0, 50% 58%, 100% 0, 100% 100%, 0 100%);
+}
+.fold {
+  filter: drop-shadow(0 -1px 3px #89541d5c);
+}
+.fold:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(10deg, #eed6aa, #fff4db 33%, #e1bc85 71%);
+  clip-path: polygon(0 100%, 49% 42%, 51% 42%, 100% 100%);
+  border-radius: inherit;
+}
+.flap {
+  bottom: auto;
+  transform-origin: top;
+  filter: drop-shadow(0 2px 1px #9a642692) drop-shadow(0 6px 6px #a16a2b50);
+}
+.flap svg {
+  width: 100%;
+}
+.wax {
+  position: absolute;
+  width: 22.4%;
+  aspect-ratio: 1;
+  top: 54%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(11deg);
+  border-radius: 49% 54% 45% 53% / 49% 44% 58% 54%;
+  background: linear-gradient(140deg, #ff9366 3%, #de3214 28%, #8a1208 73%, #fe5735);
+  box-shadow:
+    0 1px 1px #7c200d,
+    1px 3px 1px #691a0a,
+    1px 6px 6px #71350e92,
+    0 9px 14px #93380f4d,
+    inset 0 1px 2px #ffc099;
+  display: grid;
+  place-items: center;
+}
+.wax span {
+  width: 84%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #b3200b, #e33e19 82%);
+  box-shadow:
+    inset 1px 3px 4px #771b0d,
+    1px 2px 2px #ff9a65,
+    0 -1px 3px #811909;
+  display: grid;
+  place-items: center;
+  color: #ea512b;
+}
+.wax svg {
+  width: 78%;
+  filter: drop-shadow(0 1px 0 #811702) drop-shadow(0 -1px 0 #ffae71)
+    drop-shadow(1px 2px 1px #991c09);
+}
+.hint {
+  position: absolute;
+  left: 111%;
+  top: -12%;
+  font:
+    600 clamp(24px, 2.28vw, 42px)/1 var(--font-note),
+    cursive;
+  white-space: nowrap;
+  transform: rotate(9deg);
+  transition: transform 0.45s;
+}
+.hint svg {
+  width: 2.75em;
+  transform: translate(-37%, 7%);
+}
+@media (hover: hover) {
+  .letter:hover .envelope {
+    transform: translateY(-6%) rotate(-3deg) scale(1.04);
+  }
+  .letter:hover .hint {
+    transform: translate(-7%, 9%) rotate(2deg);
+  }
+}
+.letter[data-opening="true"] .hint {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .letter[data-opening="true"] .wax {
+    animation: pop 0.27s both;
+  }
+  .letter[data-opening="true"] .flap {
+    animation: lift 0.45s 0.09s both;
+  }
+  .letter[data-opening="true"] .note {
+    animation: slide 0.54s 0.36s both;
+  }
+  .letter[data-opening="true"] .envelope {
+    transform: rotate(0) translateY(5%);
+  }
+}
+@keyframes pop {
+  to {
+    transform: translate(-50%, -50%) scale(1.65);
+    opacity: 0;
+  }
+}
+@keyframes lift {
+  0% {
+    transform: rotateX(0);
+  }
+  50% {
+    z-index: 1;
+  }
+  51% {
+    z-index: 0;
+  }
+  100% {
+    transform: rotateX(180deg);
+    z-index: 0;
+    filter: none;
+  }
+}
+@keyframes slide {
+  to {
+    transform: translateY(-60%);
+  }
+}
+@media (max-width: 1080px) {
+  .hint {
+    left: 108%;
+    top: -13%;
+  }
+}
+@media (max-width: 900px) {
+  .hint {
+    left: 102%;
+    top: -13%;
+    font-size: 21px;
+  }
+  .hint svg {
+    width: 2em;
+  }
+}
+@media (max-width: 700px) {
+  .hint {
+    left: 84%;
+    top: -35%;
+    font-size: 23px;
+    transform: rotate(10deg);
+  }
+  .hint svg {
+    width: 2em;
+    transform: translate(-3%, 0) rotate(-26deg);
+  }
+}
+@media (max-width: 374px) {
+  .hint {
+    top: -46%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .envelope,
+  .hint {
+    transition: none;
+  }
+}

@@ -13,7 +13,7 @@
 - [x] Build the invitation collection, interactive planning walkthrough, and sample guest flows.
 - [x] Review desktop, tablet, and mobile layouts.
 - [x] Verify linting, formatting, type checking, and production build.
-- [ ] Final landing page redesign — postponed until the product is complete.
+- [x] Final landing page redesign — see Phase 20.
 
 ## Phase 02 — Infrastructure and Database
 
@@ -262,10 +262,14 @@ Verification on 16 December 2026 passed 15 unit tests, 27 Supabase integration t
 
 ## Phase 20 — Final Landing Page Redesign
 
-Deferred until the functional product has been completed and reviewed.
+The owner explicitly authorized the public page independently of Phase 19. Deployment readiness remains open.
 
-- [ ] Establish an exceptional final creative direction.
-- [ ] Redesign the public landing page using actual product experiences.
-- [ ] Showcase real invitation templates and application functionality.
-- [ ] Refine branding, typography, composition, and motion.
-- [ ] Verify responsive design, accessibility, and performance.
+- [x] Establish an exceptional final creative direction.
+- [x] Redesign the public landing page using actual product experiences.
+- [x] Showcase real invitation templates and application functionality.
+- [x] Refine branding, typography, composition, and motion.
+- [x] Verify responsive design, accessibility, and performance.
+
+On 17 December 2026 the [coastal letter](docs/landing.md) replaced the public homepage. Four Chrome scenarios passed, covering the envelope, all 20 studio designs, keyboard focus, a personalized postcard download, public WhatsApp link contents, Somali navigation, reduced motion, missing artwork and automated accessibility checks. Screenshot reviews covered 320 to 1440 px. The production build passed. The local production browser check also verified touch swiping, registration and the signed-out app redirect. No private guest records were used.
+
+The mobile cold load transferred about 647 kB after font subsetting and lazy loading, down from 841 kB. Local Chrome measured 0.60 s for largest contentful paint without throttling and 3.72–6.21 s in throttled runs with 4× CPU slowdown, 150 ms latency and 1.6 Mbps download. Measured layout shift was zero. Slow first paint remains a limitation. These are local measurements. Physical Android devices, assistive technology, native Somali review and actual WhatsApp delivery remain unverified.
