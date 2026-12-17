@@ -372,10 +372,7 @@ body:has(.dialog[open]) {
   flex: none;
 }
 .share {
-  font-size: 0.93rem;
-  font-weight: 650;
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  color: #555364;
 }
 @media (prefers-reduced-motion: no-preference) {
   .dialog {
@@ -440,9 +437,6 @@ body:has(.dialog[open]) {
   .disclaimer {
     margin: 0.85rem 0 1.2rem;
   }
-  .share {
-    font-size: 0.875rem;
-  }
 }
 .save {
   display: flex;
@@ -505,4 +499,39 @@ body:has(.dialog[open]) {
     top: 0;
     left: 76%;
   }
+}
+.sharing {
+  display: flex;
+  align-items: center;
+  gap: 4px 20px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.copy {
+  min-width: 0;
+}
+.copy button,
+.share {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 700;
+  min-height: 44px;
+  text-decoration: none;
+}
+.copy button {
+  color: var(--primary);
+}
+.copy button:hover,
+.share:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.copy label {
+  font-size: 14px;
+}
+.copy input {
+  font-size: 16px;
 }

@@ -8,7 +8,7 @@ import {
   MailOpen,
   Check,
   QrCode,
-  MessageCircle,
+  Link2,
   ArrowUp,
   ArrowUpRight,
   ChevronDown,
@@ -21,6 +21,7 @@ import { copy, type Locale } from "@/i18n/locale";
 import { findTemplate, templates } from "@/features/invitations/catalog";
 import { Card, Collection, Preview, type Sample } from "./collection";
 
+import { Replies } from "./replies";
 import { words } from "./text";
 import s from "./landing.module.css";
 
@@ -106,6 +107,7 @@ function Header({ lang, change }: { lang: Locale; change: (l: Locale) => void })
       <nav aria-label={t.nav} id="navigation" data-open={open} onClick={() => setOpen(false)}>
         <a href="#invitations">{t.gallery}</a>
         <a href="#how-it-works">{t.guide}</a>
+        <a href="#replies">{t.replies}</a>
         <a href="#faq">{t.faq}</a>
       </nav>
     </header>
@@ -126,107 +128,110 @@ function Guide({ lang }: { lang: Locale }) {
   const [name, setName] = useState("");
   const guest = name.trim() || t.defaultName;
   return (
-    <>
-      <section id="how-it-works" className={s.guide}>
-        <div>
-          <p className={s.kicker}>{t.guide}</p>
-          <h2>
-            {t.stepsTitle[0]} <em>{t.stepsTitle[1]}</em>
-          </h2>
-          <ol>
-            {t.steps.map(([title, text], i) => (
-              <li key={i}>
-                <h3>
-                  <button
-                    type="button"
-                    aria-expanded={step === i}
-                    aria-controls={"detail-" + i}
-                    aria-disabled={step === i}
-                    onClick={() => setStep(i)}
-                  >
-                    <span>0{i + 1}</span>
-                    {title}
-                    <ChevronDown size={20} />
-                  </button>
-                </h3>
-                <div hidden={step !== i} id={"detail-" + i}>
-                  <p>{text}</p>
-                  {i === 0 && (
-                    <label className={s.tryName}>
-                      {t.name}
-                      <input
-                        type="text"
-                        maxLength={24}
-                        autoComplete="off"
-                        placeholder={t.defaultName}
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                      />
-                    </label>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-        <div className={s.stage} data-step={step} aria-hidden="true">
-          <div className={s.demo} key={step}>
-            {step === 0 && (
-              <div className={s.mini}>
-                <Card template={templates[0]} lang={lang} guest={guest} />
-              </div>
-            )}
-            {step === 1 && (
-              <div className={s.sample}>
-                <strong>{t.family}</strong>
-                {["Sagal", "Hassan", "Maryan"].map((name, i) => (
-                  <div key={name} className={s.row}>
-                    <b>{name[0]}</b>
-                    {name}
-                    <span>{[8, 10, 5][i]} / 10</span>
-                  </div>
-                ))}
-              </div>
-            )}
-            {step === 2 && (
-              <div className={s.chat}>
-                <MessageCircle size={30} />
-                <p>
-                  {guest}
-                  {t.chat}
-                </p>
-                <b>Hodan &amp; Ali</b>
-                <span>Casuum</span>
-              </div>
-            )}
-            {step === 3 && (
-              <div className={s.ticket}>
-                <span>
-                  <Check /> {t.pass}
-                </span>
-                <strong>{guest}</strong>Hodan &amp; Ali
-                <QrCode size={118} strokeWidth={1.2} />
-              </div>
-            )}
-          </div>
-        </div>
-      </section>
-      <section id="faq" className={s.faq}>
+    <section id="how-it-works" className={s.guide}>
+      <div>
+        <p className={s.kicker}>{t.guide}</p>
         <h2>
-          {t.ask[0]} <em>{t.ask[1]}</em>
+          {t.stepsTitle[0]} <em>{t.stepsTitle[1]}</em>
         </h2>
-        <div>
-          {t.answers.map(([question, answer], i) => (
-            <details name="faq" key={i}>
-              <summary>
-                {question} <Plus size={23} />
-              </summary>
-              <p>{answer}</p>
-            </details>
+        <ol>
+          {t.steps.map(([title, text], i) => (
+            <li key={i}>
+              <h3>
+                <button
+                  type="button"
+                  aria-expanded={step === i}
+                  aria-controls={"detail-" + i}
+                  aria-disabled={step === i}
+                  onClick={() => setStep(i)}
+                >
+                  <span>0{i + 1}</span>
+                  {title}
+                  <ChevronDown size={20} />
+                </button>
+              </h3>
+              <div hidden={step !== i} id={"detail-" + i}>
+                <p>{text}</p>
+                {i === 0 && (
+                  <label className={s.tryName}>
+                    {t.name}
+                    <input
+                      type="text"
+                      maxLength={24}
+                      autoComplete="off"
+                      placeholder={t.defaultName}
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                    />
+                  </label>
+                )}
+              </div>
+            </li>
           ))}
+        </ol>
+      </div>
+      <div className={s.stage} data-step={step} aria-hidden="true">
+        <div className={s.demo} key={step}>
+          {step === 0 && (
+            <div className={s.mini}>
+              <Card template={templates[0]} lang={lang} guest={guest} />
+            </div>
+          )}
+          {step === 1 && (
+            <div className={s.sample}>
+              <strong>{t.family}</strong>
+              {["Sagal", "Hassan", "Maryan"].map((name, i) => (
+                <div key={name} className={s.row}>
+                  <b>{name[0]}</b>
+                  {name}
+                  <span>{[8, 10, 5][i]} / 10</span>
+                </div>
+              ))}
+            </div>
+          )}
+          {step === 2 && (
+            <div className={s.chat}>
+              <Link2 size={30} />
+              <p>
+                {guest}
+                {t.chat}
+              </p>
+              <b>Hodan &amp; Ali</b>
+              <span>Casuum</span>
+            </div>
+          )}
+          {step === 3 && (
+            <div className={s.ticket}>
+              <span>
+                <Check /> {t.pass}
+              </span>
+              <strong>{guest}</strong>Hodan &amp; Ali
+              <QrCode size={118} strokeWidth={1.2} />
+            </div>
+          )}
         </div>
-      </section>
-    </>
+      </div>
+    </section>
+  );
+}
+function Questions({ lang }: { lang: Locale }) {
+  const t = words[lang];
+  return (
+    <section id="faq" className={s.faq}>
+      <h2>
+        {t.ask[0]} <em>{t.ask[1]}</em>
+      </h2>
+      <div>
+        {t.answers.map(([question, answer], i) => (
+          <details name="faq" key={i}>
+            <summary>
+              {question} <Plus size={23} />
+            </summary>
+            <p>{answer}</p>
+          </details>
+        ))}
+      </div>
+    </section>
   );
 }
 
@@ -299,6 +304,8 @@ export function Landing() {
         </section>
         <Collection lang={lang} onPreview={setSample} />
         <Guide lang={lang} />
+        <Replies lang={lang} />
+        <Questions lang={lang} />
         <section className={s.closing}>
           <h2>
             {t.closing[0]} <em>{t.closing[1]}</em>

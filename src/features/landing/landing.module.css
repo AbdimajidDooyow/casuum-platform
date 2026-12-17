@@ -452,7 +452,7 @@
     min-height: 500px;
   }
 }
-@media (max-width: 900px) {
+@media (max-width: 1100px) {
   .header {
     padding-block: 14px;
   }
@@ -480,6 +480,8 @@
     gap: 0;
     box-shadow: 0 12px 35px #26203c17;
   }
+}
+@media (max-width: 900px) {
   .hero h1 {
     font-size: 8vw;
   }

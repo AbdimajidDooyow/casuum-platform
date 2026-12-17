@@ -34,7 +34,7 @@ Routes live in `src/app`, global styles in `src/styles`, and shared code in `src
 
 ## Landing page previews
 
-Choose **Open a sample** on `/` to try a guest reply, or browse the studio templates with the arrows, keyboard or a swipe. The language menu switches between English and Somali. A sample acceptance makes a downloadable postcard in the browser. WhatsApp links share the public design and language only. Previews never save replies, create events or issue valid passes.
+Choose **Open a sample** on `/` to try a guest reply, or browse the studio templates with the arrows, keyboard or a swipe. The language menu switches between English and Somali. A sample acceptance makes a downloadable postcard in the browser. Copy a public design link from a preview or share it on WhatsApp. Only the design and language travel with the link. The **Guest replies** demo shows how a sample reply changes the host’s list. Previews never save replies, create events or issue valid passes.
 
 Run `pnpm test:e2e tests/e2e/landing.spec.ts` to check the public experience. See [landing page notes](docs/landing.md) for art direction and implementation details.
 

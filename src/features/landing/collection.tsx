@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import {
   Download,
+  Check,
+  Link2,
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
@@ -226,6 +228,43 @@ export function Collection({ lang, onPreview }: Props) {
   );
 }
 
+function DesignLink({ url, lang }: { url: string; lang: Locale }) {
+  const t = words[lang];
+  const [status, setStatus] = useState<"ready" | "copied" | "manual">("ready");
+  useEffect(() => {
+    if (status !== "copied") return;
+    const timer = setTimeout(() => setStatus("ready"), 2500);
+    return () => clearTimeout(timer);
+  }, [status]);
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(url);
+      setStatus("copied");
+    } catch {
+      setStatus("manual");
+    }
+  }
+  return (
+    <div className={s.copy}>
+      <button type="button" onClick={copyLink}>
+        {status === "copied" ? <Check size={18} /> : <Link2 size={18} />}
+        <span aria-live="polite">{status === "copied" ? t.copied : t.copyLink}</span>
+      </button>
+      {status === "manual" && (
+        <label role="status">
+          {t.manual}
+          <input
+            readOnly
+            value={url}
+            onFocus={(e) => e.currentTarget.select()}
+            onClick={(e) => e.currentTarget.select()}
+          />
+        </label>
+      )}
+    </div>
+  );
+}
+
 export function Preview({
   lang,
   sample,
@@ -346,18 +385,21 @@ export function Preview({
             </>
           )}
           <p className={s.disclaimer}>{t.test}</p>
-          <a
-            className={s.share}
-            href={
-              "https://wa.me/?text=" +
-              encodeURIComponent(t.message + " · " + template.name + " " + share.href)
-            }
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <MessageCircle size={18} aria-hidden />
-            {t.share} <ArrowUpRight size={17} aria-hidden />
-          </a>
+          <div className={s.sharing}>
+            <DesignLink lang={lang} url={share.href} />
+            <a
+              className={s.share}
+              href={
+                "https://wa.me/?text=" +
+                encodeURIComponent(t.message + " · " + template.name + " " + share.href)
+              }
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <MessageCircle size={18} aria-hidden />
+              {t.share} <ArrowUpRight size={17} aria-hidden />
+            </a>
+          </div>
         </div>
       </div>
     </dialog>

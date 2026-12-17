@@ -14,7 +14,7 @@ export const metadata = {
   icons: { icon: "/casuum-invite.svg" },
   title: "Casuum — Digital invitations and guest lists",
   description:
-    "Design a personal invitation, share it on WhatsApp, plan with family and welcome guests with a digital pass.",
+    "Design a personal invitation, share a link with each guest, track replies and welcome guests with digital passes.",
 };
 
 export default function HomePage() {

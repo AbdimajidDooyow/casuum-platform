@@ -173,8 +173,57 @@ test("dragging browses without opening a card and the studio design can be compa
   await expect(guide.locator("article")).toContainText("For Rooda");
   await guide.getByRole("button", { name: /family/ }).click();
   await expect(guide.getByText("Family guest lists")).toBeVisible();
-  await guide.getByRole("button", { name: /WhatsApp/ }).click();
+  await guide.getByRole("button", { name: /personal link/ }).click();
   await expect(guide.getByText(/Rooda, you’re invited/)).toBeVisible();
   await guide.getByRole("button", { name: /Welcome/ }).click();
   await expect(guide.getByText("Rooda")).toBeVisible();
+});
+
+test("sample guest replies update the host list and its filters", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/");
+  await expect(page.getByText(/share a personal link with each guest/)).toBeVisible();
+  await expect(page.getByText(/WhatsApp/)).toHaveCount(0);
+  const replies = page.locator("#replies");
+  const list = page.locator("#guest-list");
+  const guest = list.getByRole("listitem").filter({ hasText: "Ayaan" });
+  await expect(guest).toContainText("Waiting");
+  await replies.getByRole("button", { name: "Yes, I’m coming" }).click();
+  await replies.getByRole("link", { name: "See Ayaan’s reply" }).click();
+  await expect(guest).toContainText("Going");
+  await list.getByRole("button", { name: "Going 3" }).click();
+  await expect(list.getByRole("listitem")).toHaveCount(3);
+  await list.getByRole("button", { name: "Waiting 1" }).click();
+  await expect(guest).toHaveCount(0);
+  await replies.getByRole("button", { name: "Can’t make it" }).click();
+  await expect(guest).toContainText("Declined");
+  await expect(list.getByRole("button", { name: "Declined 2" })).toBeVisible();
+  await page.getByRole("combobox").selectOption("so");
+  await expect(guest).toContainText("Cudur daar");
+  await expect(page.getByText(/marti kasta u dir xiriir u gaar ah/)).toBeVisible();
+  await expect(page.locator("body")).toHaveJSProperty("scrollWidth", 375);
+});
+
+test("design links exclude guest data and remain selectable without clipboard access", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: async (text: string) => {
+          if (document.documentElement.dataset.copied) throw new Error("Permission denied");
+          document.documentElement.dataset.copied = text;
+        },
+      },
+    });
+  });
+  await page.goto("/#design=silk-knot&lang=en");
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Try a guest name").fill("Samira");
+  const copy = dialog.getByRole("button", { name: "Copy design link" });
+  await copy.click();
+  const url = new URL("/#design=silk-knot&lang=en", page.url()).href;
+  await expect(page.locator("html")).toHaveAttribute("data-copied", url);
+  await dialog.getByRole("button", { name: "Link copied" }).click();
+  await expect(dialog.getByLabel("Select and copy this link")).toHaveValue(url);
 });
