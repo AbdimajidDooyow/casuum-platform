@@ -6,7 +6,6 @@ import Link from "next/link";
 import {
   ArrowRight,
   MailOpen,
-  ArrowUp,
   ArrowUpRight,
   ChevronDown,
   Globe2,
@@ -18,7 +17,10 @@ import { copy, type Locale } from "@/i18n/locale";
 import { findTemplate, templates } from "@/features/invitations/catalog";
 import { Collection, Preview, type Sample } from "./collection";
 
+import { BrandMark } from "./brand-mark";
+import { Footer } from "./footer";
 import { Guide } from "./guide";
+import { HeroHeadline } from "./hero-headline";
 import { Replies } from "./replies";
 import { words } from "./text";
 import s from "./landing.module.css";
@@ -26,27 +28,7 @@ import s from "./landing.module.css";
 function Brand() {
   return (
     <a className={s.brand} href="#top" aria-label="Casuum">
-      <svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true">
-        <rect
-          width="24"
-          height="28"
-          x="4"
-          y="6"
-          rx="5"
-          transform="rotate(-18 16 20)"
-          fill="#a898ff"
-        />
-        <rect
-          width="25"
-          height="29"
-          x="12"
-          y="6"
-          rx="5"
-          transform="rotate(14 24 20)"
-          fill="var(--primary)"
-        />
-        <path d="M14 13l8.5 10q1 1 2 .5L37 18" fill="none" stroke="white" strokeWidth="2.6" />
-      </svg>
+      <BrandMark />
       Casuum
     </a>
   );
@@ -143,12 +125,14 @@ function Questions({ lang }: { lang: Locale }) {
 
 export function Landing() {
   const [lang, setLang] = useState<Locale>("en");
+  const [animateHeadline, setAnimateHeadline] = useState(true);
   const [sample, setSample] = useState<Sample | null>(null);
   useEffect(() => {
     const openSharedDesign = () => {
       const params = new URLSearchParams(window.location.hash.slice(1));
       const item = findTemplate(params.get("design") ?? "");
       if (item) {
+        setAnimateHeadline(false);
         setLang(params.get("lang") === "so" ? "so" : "en");
         setSample({ template: item });
       } else {
@@ -165,24 +149,16 @@ export function Landing() {
       <a className={s.skip} href="#main">
         {copy[lang].skip}
       </a>
-      <Header lang={lang} change={setLang} />
+      <Header
+        lang={lang}
+        change={(locale) => {
+          setAnimateHeadline(false);
+          setLang(locale);
+        }}
+      />
       <main id="main" tabIndex={-1}>
         <section className={s.hero}>
-          <h1>
-            {t.title[0]}{" "}
-            <em>
-              {t.title[1]}
-              <svg viewBox="0 0 190 18" fill="none" aria-hidden="true">
-                <path
-                  d="M3 14Q74 -2 186 5Q99 4 49 16"
-                  stroke="currentColor"
-                  strokeWidth="3.6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </em>
-          </h1>
+          <HeroHeadline title={t.title} animate={animateHeadline} />
           <p>{t.intro}</p>
           <div className={s.actions}>
             <CreateLink lang={lang} />
@@ -212,22 +188,10 @@ export function Landing() {
         <Guide lang={lang} />
         <Replies lang={lang} />
         <Questions lang={lang} />
-        <section className={s.closing}>
-          <h2>
-            {t.closing[0]} <em>{t.closing[1]}</em>
-          </h2>
-          <CreateLink lang={lang} />
-        </section>
       </main>
-      <footer className={s.footer}>
-        <Brand />
-        <Link href={`/${lang}/events`} prefetch={false}>
-          {t.openApp} <ArrowUpRight size={18} />
-        </Link>
-        <a href="#top">
-          {t.top} <ArrowUp size={16} />
-        </a>
-      </footer>
+      <Footer lang={lang}>
+        <CreateLink lang={lang} />
+      </Footer>
       {sample && (
         <Preview
           key={sample.template.key}

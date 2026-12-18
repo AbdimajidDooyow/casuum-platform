@@ -124,7 +124,7 @@ test.describe("small screens", () => {
     await checkAccess(page);
     await dialog.getByRole("button", { name: "Xir tusaalaha" }).tap();
     await page.getByRole("button", { name: "Liiska" }).tap();
-    await page.getByRole("link", { name: "Su’aalo" }).tap();
+    await page.getByRole("banner").getByRole("link", { name: "Su’aalo" }).tap();
     await page.locator("summary").first().tap();
     await expect(page.locator("details p").first()).toBeVisible();
     await page.locator("summary").last().tap();
@@ -243,4 +243,104 @@ test("design links exclude guest data and remain selectable without clipboard ac
   await expect(page.locator("html")).toHaveAttribute("data-copied", url);
   await dialog.getByRole("button", { name: "Link copied" }).click();
   await expect(dialog.getByLabel("Select and copy this link")).toHaveValue(url);
+});
+
+test("the decorative footer invitation moves into view once without a hover", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const footer = page.getByRole("contentinfo");
+  const artwork = footer.locator("[data-footer-envelope]");
+  const letter = artwork.locator("[data-footer-letter]");
+  await expect(footer.getByRole("link", { name: "Create an invitation" })).toHaveAttribute(
+    "href",
+    "/en/auth/register",
+  );
+  await expect(footer.getByRole("button")).toHaveCount(0);
+  const verticalOffset = () =>
+    letter.evaluate((el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).f);
+  await expect.poll(verticalOffset).toBeGreaterThan(0);
+  await artwork.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+  await expect.poll(verticalOffset).toBeCloseTo(0);
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await artwork.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+  await expect.poll(verticalOffset).toBeCloseTo(0);
+});
+
+test.describe("the footer on a phone", () => {
+  test.use({ hasTouch: true, reducedMotion: "reduce", viewport: { width: 320, height: 740 } });
+  test("Somali links and the envelope work without motion", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("combobox").selectOption("so");
+    const footer = page.getByRole("contentinfo");
+    await expect(footer.getByRole("link", { name: "Samee casuumaad" })).toHaveAttribute(
+      "href",
+      "/so/auth/register",
+    );
+    const artwork = footer.locator("[data-footer-envelope]");
+    await artwork.scrollIntoViewIfNeeded();
+    await expect(artwork).toBeInViewport();
+    await expect(artwork.locator("[data-footer-letter]")).toHaveCSS("transform", "none");
+    await expect(footer.getByRole("button")).toHaveCount(0);
+    await expect(footer).toHaveJSProperty("scrollWidth", 320);
+    await checkFooterLinks(page, true);
+  });
+});
+async function checkFooterLinks(page: Page, touch: boolean) {
+  const footer = page.getByRole("contentinfo");
+  const nav = footer.getByRole("navigation");
+  await expect(nav.getByRole("link")).toHaveCount(4);
+  await expect(footer.locator('a[href="#top"], a[href$="/events"]')).toHaveCount(0);
+  for (const hash of ["#invitations", "#how-it-works", "#replies", "#faq"]) {
+    const link = nav.locator(`a[href="${hash}"]`);
+    if (touch) await link.tap();
+    else await link.click();
+    await expect(page).toHaveURL(new RegExp(hash + "$"));
+    await expect(page.locator(hash)).toBeInViewport();
+  }
+}
+
+test("each desktop footer link reaches its own section", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await checkFooterLinks(page, false);
+});
+test("the hero starts at first paint and never restarts on hydration", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  let releaseScripts!: () => void;
+  const scriptsReady = new Promise<void>((resolve) => {
+    releaseScripts = resolve;
+  });
+  await page.route("**/_next/static/**/*.js", async (route) => {
+    await scriptsReady;
+    await route.continue();
+  });
+  try {
+    await page.goto("/", { waitUntil: "commit" });
+    const heading = page.getByRole("heading", { level: 1 });
+    const path = heading.locator("path");
+    await expect(heading).toHaveText("Invitations that click.");
+    const sequence = await heading.evaluate((el) => {
+      const words = Array.from(el.querySelectorAll("[data-hero-word]"));
+      return [...words, el.querySelector("path")!].map((target) => {
+        const animation = target.getAnimations()[0];
+        return {
+          start: animation.startTime,
+          delay: animation.effect!.getTiming().delay,
+          end: animation.effect!.getComputedTiming().endTime,
+        };
+      });
+    });
+    expect(sequence[0].delay).toBe(0);
+    expect(sequence.map(({ start }) => start)).toEqual(Array(4).fill(sequence[0].start));
+    expect(sequence[3].delay).toBeGreaterThan(sequence[2].end);
+    await expect(path).toHaveCSS("stroke-dashoffset", "0px");
+    releaseScripts();
+    await page.waitForLoadState("load");
+    await expect(path).toHaveCSS("stroke-dashoffset", "0px");
+    await page.getByRole("combobox").selectOption("so");
+    await expect(heading).toHaveText("Waad casuuman tahay.");
+    await expect(heading.locator("[data-hero-word]").first()).toHaveCSS("animation-name", "none");
+  } finally {
+    releaseScripts();
+  }
 });

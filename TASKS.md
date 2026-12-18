@@ -281,3 +281,7 @@ The follow-up homepage update introduces personal links throughout the English a
 All seven landing-page Chrome scenarios passed, including clipboard success and denial, the reply-to-list flow, filtering, mobile navigation and automated accessibility checks. Screenshot reviews covered 320–1440 px. All 15 unit tests, linting, changed-file formatting, strict TypeScript and the production build passed. Performance figures above refer to the earlier redesign.
 
 The “How it works” section now explains invitation design, personal links and guest admission in three connected ticket panels. The section has no form or accordion. Name entry remains available in the separate invitation preview. Chrome reviews covered English and Somali layouts from 320 to 1440 px. All eight landing-page browser tests passed, including the new check for a fully visible workflow, along with 15 unit tests, ESLint and the production build.
+
+The landing page footer closes with a decorative envelope holding the Silk Knot invitation and a full-width Casuum wordmark. The card rises into view once on scroll, with a static presentation for reduced-motion visitors. Invitations, How it works, Guest replies and FAQs each link to their section. The local Chrome suite checks all four destinations on desktop and on a 320 px screen with touch and reduced motion.
+
+The hero now reveals each headline word through a mask, then draws the existing underline. The sequence plays once on load and respects reduced motion. The headline keeps its original layout and remains readable without JavaScript.
