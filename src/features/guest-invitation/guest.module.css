@@ -112,12 +112,12 @@
   left: -0.5rem;
   right: -0.5rem;
   height: 5rem;
-  background: var(--primary);
+  background: var(--wrap, var(--primary));
   clip-path: polygon(0 0, 100% 100%, 0 100%);
   border-radius: 0 0 0 1.25rem;
 }
 .letter:before {
-  background: #9c86fc;
+  background: color-mix(in srgb, var(--wrap, #643dfa) 68%, white);
   transform: scaleX(-1);
 }
 .letter svg {
@@ -134,10 +134,95 @@
   display: none;
 }
 .reply > button {
-  margin-top: 1rem;
+  display: flex;
+  min-height: 44px;
+  margin-top: 0.5rem;
 }
 .reply form {
   margin-top: 1rem;
+}
+.seal {
+  position: absolute;
+  z-index: 1;
+  bottom: -1.6rem;
+  left: 50%;
+  transform: translateX(-50%) rotate(-6deg);
+  display: grid;
+  place-items: center;
+  width: 78px;
+  height: 78px;
+  border-radius: 49% 53% 48% 56%;
+  background: var(--wax);
+  color: var(--stamp);
+  box-shadow:
+    0 4px 10px #15052233,
+    inset 0 0 0 5px var(--wax),
+    inset 0 0 0 6px currentColor;
+  font: italic 700 21px var(--font-editorial);
+}
+.timer,
+.sample {
+  padding: 12px;
+  margin-block: 12px;
+  background: var(--lavender);
+  font-weight: 700;
+}
+.sample {
+  margin: 0;
+  padding-right: 64px;
+}
+.sample input {
+  background: white;
+  border: 1px solid #afa6ce;
+  padding: 10px 14px;
+  border-radius: 9px;
+  max-width: 100%;
+}
+.sample label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.sample + .envelope {
+  min-height: 68svh;
+}
+.album img {
+  width: 100%;
+  height: clamp(180px, 32vh, 340px);
+  object-fit: contain;
+  background: #f7f6f9;
+}
+.album button {
+  height: 42px;
+  width: 42px;
+}
+.album button[aria-pressed="true"] {
+  background: var(--primary);
+  color: white;
+}
+.art[data-opening="none"] {
+  animation: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .art[data-opening="fade"] {
+    animation: fade 0.65s ease-out;
+  }
+  .art[data-opening="unfold"] {
+    animation: unfold 0.8s ease-out;
+    transform-origin: 50% 0;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes unfold {
+  from {
+    transform: perspective(800px) rotateX(-64deg);
+    opacity: 0.25;
+  }
 }
 @media (max-width: 680px) {
   .guest {

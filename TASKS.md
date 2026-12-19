@@ -293,3 +293,13 @@ The application now uses the landing page’s Manrope type, violet palette, invi
 Chrome visual reviews covered mobile, tablet, and desktop layouts from 320 to 1440 pixels. Automated accessibility checks covered English and Somali sign-in and a Somali guest invitation on a throttled connection. Physical Android and assistive technology testing remain open.
 
 The December 19 verification passed 15 unit tests, 27 database integration tests, ESLint, Prettier, strict TypeScript, and the Next.js production build. The production checkout test confirmed that the manual review form is available and simulation controls are absent.
+
+## Creative studio
+
+This requested work proceeds independently of deployment readiness. Keep the landing page composition and existing editions intact.
+
+- [x] 1. Version the design document, protect concurrent saves and scope gallery access to pinned editions. The local database test covered racing edits, cross-event denial, pinning and revocation.
+- [x] 2. Build editable art collections, shared rendering, text fitting and image export.
+- [x] 3. Deliver quick and blank starts, direct manipulation, contextual tools, design assistance and recovery.
+- [x] 4. Share opening, animation, music, countdown, gallery and reply presentation between preview and guests.
+- [ ] 5. Verify on local Supabase and Chrome, refine rendered layouts and document measured results and limits.

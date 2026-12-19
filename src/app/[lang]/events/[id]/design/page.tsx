@@ -5,6 +5,7 @@ import { BookHeader } from "@/components/event-book";
 import { workspace } from "@/features/events/workspace";
 import { templates, readDesign } from "@/features/invitations/catalog";
 import { Studio } from "@/features/invitations/studio";
+import { createBoard } from "@/features/invitations/compositions";
 import { copy } from "@/i18n/locale";
 import s from "@/components/event-book.module.css";
 
@@ -14,11 +15,11 @@ export default async function DesignPage({
   params: Promise<{ lang: string; id: string }>;
 }) {
   const p = await params;
-  const { db, event, role, lang } = await workspace(p.lang, p.id);
+  const { db, event, role, lang, user } = await workspace(p.lang, p.id);
   if (role !== "owner" && role !== "co_organizer") notFound();
   const { data, error } = await db
     .from("invitation_versions")
-    .select("template_key,design,template_version")
+    .select("template_key,design,template_version,revision")
     .eq("event_id", event.id)
     .eq("published", false)
     .maybeSingle();
@@ -37,15 +38,18 @@ export default async function DesignPage({
   return (
     <>
       <BookHeader workspace locale={lang} switchPath={`events/${event.id}/design`} />
-      <main id="content" tabIndex={-1} className={s.frame}>
+      <main id="content" tabIndex={-1} className={s.frame} style={{ paddingTop: "0.8rem" }}>
         <EventNav lang={lang} role={role} event={event} current="design" />
-        <h1 className={s.display}>{copy[lang].design}</h1>
+        <h1 className="sr-only">{copy[lang].design}</h1>
         {template ? (
           <Studio
+            user={user.id}
+            revision={data?.revision ?? 0}
             id={event.id}
             locale={lang}
             event={{
               title: event.title,
+              occasion: event.occasion,
               starts_at: event.starts_at,
               timezone: event.timezone,
               venue: event.venue,
@@ -53,7 +57,11 @@ export default async function DesignPage({
             }}
             paused={paused}
             initialTemplate={template.key}
-            initialDesign={readDesign(data?.design ?? {})}
+            initialDesign={
+              data
+                ? readDesign(data.design)
+                : { board: { ...createBoard(template), occasion: event.occasion } }
+            }
             editable={event.state === "draft" || event.state === "published"}
           />
         ) : (

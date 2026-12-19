@@ -1,4 +1,5 @@
 import { Invitation } from "@/features/invitations/invitation";
+import { createBoard } from "@/features/invitations/compositions";
 import { templates } from "@/features/invitations/catalog";
 import type { Locale } from "@/i18n/locale";
 import s from "./event-book.module.css";
@@ -14,6 +15,7 @@ export function InvitationStack({ locale }: { locale: Locale }) {
       ].map(([index, title]) => (
         <div key={index}>
           <Invitation
+            design={{ board: createBoard(templates[Number(index)]) }}
             template={templates[Number(index)]}
             event={{
               locale,

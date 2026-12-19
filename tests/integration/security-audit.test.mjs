@@ -38,6 +38,49 @@ async function addAndIssue(owner, e, name) {
   return { g, token };
 }
 
+test("studio edits are serialized and gallery slots stay pinned, private and revocable", async () => {
+  const [owner, other] = await Promise.all(["owner", "other"].map(login));
+  const e = await event(owner);
+  const path = e + "/" + randomUUID() + ".webp";
+  const image = await (
+    await import("sharp")
+  )
+    .default({ create: { width: 4, height: 4, channels: 3, background: "#ffeedd" } })
+    .webp()
+    .toBuffer();
+  ok(
+    await service.storage
+      .from("invitation-assets")
+      .upload(path, image, { contentType: "image/webp" }),
+  );
+  const draft = {
+    e,
+    template: "garden-letter",
+    settings: { board: { version: 2, paper: "#ffffff", layers: [] }, gallery: [path] },
+    publish: true,
+    expected: 0,
+  };
+  denied(await other.rpc("save_studio", draft));
+  denied(await anon.rpc("save_studio", draft));
+  denied(await other.rpc("save_studio", { ...draft, e: await event(other) }));
+  const race = await Promise.all([
+    owner.rpc("save_studio", draft),
+    owner.rpc("save_studio", draft),
+  ]);
+  assert.deepEqual(race.map(ok).sort(), [-1, 1]);
+  const { token, g } = await addAndIssue(owner, e, "Gallery");
+  assert.equal(ok(await owner.rpc("save_studio", { ...draft, settings: {}, expected: 1 })), 2);
+  const read = ok(await anon.rpc("read_invitation", { token }));
+  assert.equal(read.gallery_count, 1);
+  assert.equal(read.edition.design.board.version, 2);
+  assert.ok(!JSON.stringify(read).includes(path));
+  denied(await anon.rpc("gallery_photo", { token, slot: 0 }));
+  assert.equal(ok(await service.rpc("gallery_photo", { token, slot: 0 })), path);
+  assert.equal(ok(await service.rpc("gallery_photo", { token, slot: 1 })), null);
+  ok(await owner.rpc("revoke_invitation_link", { e, g }));
+  assert.equal(ok(await service.rpc("gallery_photo", { token, slot: 0 })), null);
+});
+
 test("admission retries must match the original pass, method, event, user and count", async () => {
   const [owner, other, door] = await Promise.all(["owner", "other", "door"].map(login));
   const e = await event(owner),

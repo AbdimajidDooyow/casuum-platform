@@ -1,5 +1,7 @@
 # Casuum invitations
 
+The studio preview now renders the editable board from the creative studio. The four homepage covers remain separate. The other fan cards use the same compositions as the studio. See the [studio guide](creative-studio.md) for the document format and publication rules.
+
 The public route `/` uses a folded invitation mark, Manrope and a violet accent. The invitations carry the expressive type and the color. The app and its editor keep their existing styling.
 
 ## Design references

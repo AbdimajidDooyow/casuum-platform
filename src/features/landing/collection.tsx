@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { copy, type Locale } from "@/i18n/locale";
 import { Invitation } from "@/features/invitations/invitation";
+import { createBoard } from "@/features/invitations/compositions";
 import { templates, type Template } from "@/features/invitations/catalog";
 import { usePostcard } from "./postcard";
 import { words } from "./text";
@@ -31,6 +32,8 @@ const events = {
   other: ["Reer Nuur", "Marka"],
 };
 
+const hasSampleCover = (key: string) =>
+  ["garden-letter", "ribbon-day", "silk-knot", "the-commencement"].includes(key);
 export function Card({
   template,
   lang,
@@ -54,7 +57,10 @@ export function Card({
           starts_at: "2027-07-16T14:00:00Z",
           timezone: "Africa/Mogadishu",
         }}
-        design={{ message: guest ? words[lang].dear + " " + guest : undefined }}
+        design={{
+          board: cover && hasSampleCover(template.key) ? undefined : createBoard(template),
+          message: guest ? words[lang].dear + " " + guest : undefined,
+        }}
       />
     </div>
   );
@@ -281,9 +287,7 @@ export function Preview({
   const guest = name.trim() || t.defaultName;
   const { template } = sample;
   const [cover, setCover] = useState(false);
-  const hasCover = ["garden-letter", "ribbon-day", "silk-knot", "the-commencement"].includes(
-    template.key,
-  );
+  const hasCover = hasSampleCover(template.key);
   function respond(value: typeof reply) {
     setReply(value);
     requestAnimationFrame(() =>

@@ -4,6 +4,8 @@ import { parseEnv } from "node:util";
 import { test, expect, type Page } from "@playwright/test";
 import { createServerClient } from "@supabase/ssr";
 import { templates } from "../../src/features/invitations/catalog";
+import sharp from "sharp";
+import axe from "axe-core";
 
 const env = parseEnv(readFileSync(".env.local", "utf8"));
 const accounts = JSON.parse(readFileSync(".casuum-local/accounts.json", "utf8")) as {
@@ -95,6 +97,163 @@ test("all designs keep long invitation text visible at phone width and offer a w
     path: testInfo.outputPath("invitation-desktop.png"),
     fullPage: true,
     caret: "initial",
+  });
+});
+
+test("studio creates, recovers, exports and publishes layered artwork", async ({
+  page,
+  browser,
+}, info) => {
+  test.setTimeout(180000);
+  page.setDefaultTimeout(12000);
+  const { id, db } = await eventFixture(page);
+  const btn = (name: string) => page.getByRole("button", { name, exact: true });
+  await page.setViewportSize({ width: 1366, height: 915 });
+  await page.goto("/en/events/" + id + "/design");
+  await page.locator("article svg[data-ready=true]").waitFor();
+  await page.getByLabel("Invitation title").fill("Hodan & Ali");
+  await btn("Garden Letter").click();
+  await page.getByLabel("Personal message").fill("Together by the sea");
+  await expect(page.getByRole("status")).toContainText("saved", { timeout: 15000 });
+  await page.screenshot({ path: info.outputPath("studio.png") });
+  await page.addScriptTag({ content: axe.source });
+  const violations = await page.evaluate(async () =>
+    (
+      await window.axe.run({ runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa"] } })
+    ).violations.map((v) => [v.id, v.nodes[0].target]),
+  );
+  expect.soft(violations).toEqual([]);
+  await btn("Blank canvas").click();
+  await btn("Place event details").click();
+  await btn("Add").click();
+  await page.getByLabel("Search library").fill("flower");
+  await btn("Poppy").click();
+  const last = page.locator("article [data-layer]").last();
+  const before = await last.getAttribute("transform");
+  const box = (await page.locator("[data-hit]").last().boundingBox())!;
+  await page.mouse.move(box.x + 20, box.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 80, box.y - 60, { steps: 5 });
+  await page.mouse.up();
+  await expect(last).not.toHaveAttribute("transform", before!);
+  await btn("Duplicate").click();
+  await expect(page.locator("[data-hit]")).toHaveCount(7);
+  await btn("Undo").click();
+  await expect(page.locator("[data-hit]")).toHaveCount(6);
+  await btn("Redo").click();
+  for (const box of await page.getByLabel("Select Poppy").all()) await box.check();
+  await btn("Group").click();
+  await btn("Edit").click();
+  await btn("Lock").click();
+  await expect(page.locator("[data-hit]")).toHaveCount(5);
+  await btn("Unlock").click();
+  await btn("Design").click();
+  await btn("Coastal Post").click();
+  const buffer = await sharp({
+    create: { width: 200, height: 300, channels: 3, background: "#158775" },
+  })
+    .png()
+    .toBuffer();
+  const photo = { buffer, name: "test.png", mimeType: "image/png" };
+  await page.getByLabel("Photo (up to 900 KB)").setInputFiles(photo);
+  await btn("Remove photo").waitFor();
+  await btn("Guest").click();
+  await page.getByLabel("Guest gallery").setInputFiles(photo);
+  await btn("Remove 1").waitFor();
+  await page.getByLabel("Seal initials").fill("HA");
+  await page.getByLabel("Show countdown").check();
+  await page.getByLabel("Music").selectOption("tide");
+  await btn("Guest preview").click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByText("HA", { exact: true })).toBeVisible();
+  await dialog.getByRole("button", { name: "Open invitation" }).click();
+  await expect(dialog.getByText("Preview only.", { exact: false })).toBeVisible();
+  await dialog.getByRole("button", { name: "Play music" }).click();
+  await dialog.getByRole("button", { name: "Pause music" }).click();
+  await page.keyboard.press("Escape");
+  const downloaded = page.waitForEvent("download", { timeout: 12000 });
+  await btn("Export PNG").click();
+  const path = info.outputPath("print.png");
+  await (await downloaded).saveAs(path);
+  const file = sharp(path);
+  expect(await file.metadata()).toMatchObject({ width: 1200, height: 1680 });
+  const pixel = await file
+    .clone()
+    .extract({ left: 600, top: 400, width: 1, height: 1 })
+    .raw()
+    .toBuffer();
+  expect(pixel[1]).toBeGreaterThan(100);
+  expect(pixel[0]).toBeLessThan(45);
+  await btn("Design").click();
+  await page.getByLabel("Personal message").fill("Recovered from this tab");
+  await page.reload();
+  await btn("Recover").click();
+  await expect(page.getByLabel("Personal message")).toHaveValue("Recovered from this tab");
+  await btn("Publish invitation").click();
+  await expect(page.getByRole("status")).toContainText("published", { timeout: 15000 });
+  const g = await db.rpc("add_guest", { e: id, guest_name: "Maryan", seats: 2 });
+  const token = await db.rpc("issue_invitation", { e: id, g: g.data });
+  expect(token.error).toBeNull();
+  const guest = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await guest.goto("/en/i#" + token.data);
+  await guest.getByRole("button", { name: "Open invitation" }).click();
+  await expect(guest.getByText("Starts in", { exact: false })).toBeVisible();
+  await expect(guest.getByAltText("Photo 1")).toBeVisible();
+  await expect(guest.locator("article")).toContainText("Recovered from this tab");
+  await guest.getByRole("button", { name: "Save reply" }).click();
+  await expect(guest.getByAltText("Entry QR code")).toBeVisible();
+  await guest.close();
+});
+
+test.describe("touch editing", () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+  test("edits a legacy design without changing an existing guest link", async ({
+    page,
+    browser,
+  }, info) => {
+    test.setTimeout(120000);
+    const { id, db } = await eventFixture(page);
+    const settings = { headline: "Original dinner" };
+    expect(
+      (
+        await db.rpc("save_edition", {
+          e: id,
+          template: "olive-table",
+          version: 1,
+          settings,
+          publish: true,
+        })
+      ).error,
+    ).toBeNull();
+    const g = await db.rpc("add_guest", { e: id, guest_name: "Ayaan", seats: 1 });
+    const { data: token } = await db.rpc("issue_invitation", { e: id, g: g.data });
+    const btn = (name: string) => page.getByRole("button", { name, exact: true });
+    await page.goto("/en/events/" + id + "/design");
+    await expect(page.locator("article")).toContainText("Original dinner");
+    await btn("Edit in studio").tap();
+    await btn("Layers").tap();
+    await btn("title").tap();
+    await page.getByText("Position & size", { exact: true }).tap();
+    await page.getByLabel("Rotate", { exact: true }).fill("12");
+    await page.getByLabel("Width", { exact: true }).fill("410");
+    await expect(
+      page.locator('article [data-layer]:has(text[aria-label="Original dinner"])'),
+    ).toHaveAttribute("transform", /rotate\(12 205/);
+    await btn("Add").tap();
+    await page.getByLabel("Search library").fill("palette");
+    await btn("Lagoon").tap();
+    await expect(page.locator("article svg[data-print] > rect")).toHaveAttribute("fill", "#d7f1ed");
+    await btn("Design").tap();
+    await page.getByLabel("Invitation title").fill("Updated dinner");
+    await btn("Publish invitation").tap();
+    await expect(page.getByRole("status")).toContainText("published", { timeout: 15000 });
+    await page.screenshot({ path: info.outputPath("touch.png") });
+    const guest = await browser.newPage();
+    await guest.goto("/en/i#" + token);
+    await guest.getByRole("button", { name: "Open invitation" }).click();
+    await expect(guest.locator("article")).toContainText("Original dinner");
+    await expect(guest.locator("article svg[data-print]")).toHaveCount(0);
+    await guest.close();
   });
 });
 

@@ -1,0 +1,78 @@
+@font-face {
+  font-family: PrintCormorant;
+  src: url("../../app/fonts/cormorant.woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: PrintCormorant;
+  src: url("../../app/fonts/cormorant-italic.woff2");
+  font-weight: 400 700;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: PrintFraunces;
+  src: url("../../app/fonts/fraunces.woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: PrintFraunces;
+  src: url("../../app/fonts/fraunces-italic.woff2");
+  font-weight: 400 700;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: PrintCaveat;
+  src: url("../../app/fonts/caveat.woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: PrintDMSans;
+  src: url("../../app/fonts/dm-sans.woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+.print {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: hidden;
+  letter-spacing: normal;
+  line-height: normal;
+  text-align: left;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .print [data-motion] {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .print [data-motion="float"] {
+    animation: float 2s ease-in-out 2 alternate;
+  }
+  .print [data-motion="swing"] {
+    animation: swing 1.1s ease-in-out 4 alternate;
+  }
+  .print [data-motion="appear"] {
+    animation: appear 1.4s ease-out both;
+  }
+}
+@keyframes float {
+  to {
+    transform: translateY(-12px);
+  }
+}
+@keyframes swing {
+  to {
+    transform: rotate(9deg);
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+}

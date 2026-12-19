@@ -1,10 +1,12 @@
 import Image from "next/image";
+import { Print } from "./print";
 import type { CSSProperties } from "react";
 import { copy, eventDate, type Locale } from "@/i18n/locale";
 import { Ornament } from "./ornament";
 import type { Design, Template } from "./catalog";
 import s from "./invitation.module.css";
 export type InvitationEvent = {
+  occasion?: Template["occasion"];
   title: string;
   starts_at: string;
   timezone: string;
@@ -16,12 +18,32 @@ export function Invitation({
   design = {},
   event,
   photo,
+  photos,
+  guest,
+  animate,
 }: {
   template: Template;
   design?: Design;
   event: InvitationEvent;
   photo?: string;
+  photos?: string[];
+  guest?: string;
+  animate?: boolean;
 }) {
+  if (design.board)
+    return (
+      <article aria-label={t.name} lang={event.locale}>
+        <Print
+          template={t}
+          event={event}
+          design={design}
+          photo={photo}
+          photos={photos}
+          guest={guest}
+          animate={animate}
+        />
+      </article>
+    );
   const style = {
     "--stock": t.paper,
     "--print": t.ink,

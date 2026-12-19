@@ -112,14 +112,14 @@ isOneToOne: false
                   ]
                 },"invitation_versions": {
                   Row: {
-                    "created_at": string,"design": NonNullable<Json>,"event_id": string,"id": string,"published": boolean,"template_key": string,"template_version": number
+                    "created_at": string,"design": NonNullable<Json>,"event_id": string,"id": string,"published": boolean,"revision": number,"template_key": string,"template_version": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"design": NonNullable<Json>,"event_id": string,"id"?: string,"published"?: boolean,"template_key": string,"template_version": number
+                    "created_at"?: string,"design": NonNullable<Json>,"event_id": string,"id"?: string,"published"?: boolean,"revision"?: number,"template_key": string,"template_version": number
                   }
                   Update: {
-                    "created_at"?: string,"design"?: NonNullable<Json>,"event_id"?: string,"id"?: string,"published"?: boolean,"template_key"?: string,"template_version"?: number
+                    "created_at"?: string,"design"?: NonNullable<Json>,"event_id"?: string,"id"?: string,"published"?: boolean,"revision"?: number,"template_key"?: string,"template_version"?: number
                   }
                   Relationships: [
                     {
@@ -394,6 +394,9 @@ isOneToOne: false
 "event_role":
 { Args: { "e": string }; Returns: string
                            },
+"gallery_photo":
+{ Args: { "slot": number,"token": string }; Returns: string
+                           },
 "gate_lookup":
 { Args: { "e": string,"query_text": string }; Returns: {
               "already_in": number,"expected": number,"guest_id": string,"guest_name": string,"permitted_count": number
@@ -477,6 +480,9 @@ isOneToOne: false
                            },
 "save_seating_table":
 { Args: { "e": string,"group_label"?: string,"seat_count": number,"table_id"?: string,"table_name": string }; Returns: string
+                           },
+"save_studio":
+{ Args: { "e": string,"expected": number,"publish": boolean,"settings": Json,"template": string }; Returns: number
                            },
 "seating_list":
 { Args: { "e": string,"page_start"?: number,"term"?: string }; Returns: {

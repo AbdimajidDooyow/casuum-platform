@@ -1,3 +1,5 @@
+import { boardSchema, type Design } from "./document";
+export type { Design } from "./document";
 import type { Database, Json } from "@/lib/supabase/database.types";
 export type Occasion = Database["public"]["Enums"]["occasion"];
 export type Template = {
@@ -192,24 +194,24 @@ export const templates: Template[] = [
   },
 ];
 export const findTemplate = (key: string) => templates.find((t) => t.key === key);
-export type Design = {
-  headline?: string;
-  message?: string;
-  accent?: string;
-  font?: "editorial" | "sans" | "classic";
-  showVenue?: boolean;
-  asset?: string;
-};
+
 export function readDesign(value: Json): Design {
   if (!value || typeof value !== "object" || Array.isArray(value)) return {};
   return {
+    board: boardSchema.safeParse(value.board).data,
+    gallery: Array.isArray(value.gallery)
+      ? value.gallery.filter((p): p is string => typeof p === "string").slice(0, 6)
+      : undefined,
     headline: typeof value.headline === "string" ? value.headline : undefined,
     message: typeof value.message === "string" ? value.message : undefined,
     accent:
       typeof value.accent === "string" && /^#[\da-f]{6}$/i.test(value.accent)
         ? value.accent
         : undefined,
-    font: value.font === "sans" || value.font === "classic" ? value.font : "editorial",
+    font:
+      value.font === "sans" || value.font === "classic" || value.font === "editorial"
+        ? value.font
+        : undefined,
     showVenue: value.showVenue !== false,
     asset: typeof value.asset === "string" ? value.asset : undefined,
   };

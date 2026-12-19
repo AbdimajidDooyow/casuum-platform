@@ -4,6 +4,7 @@ import { z } from "zod";
 import { database } from "@/lib/supabase/server";
 
 import { findTemplate, readDesign } from "@/features/invitations/catalog";
+import { boardSchema } from "@/features/invitations/document";
 const tokenFormat = /^[a-f0-9]{64}$/;
 const invitation = z.object({
   title: z.string(),
@@ -18,11 +19,14 @@ const invitation = z.object({
   requested: z.number().int(),
   deadline: z.string().nullable(),
   has_photo: z.boolean(),
+  gallery_count: z.number().int().min(0).max(6),
   extra_decision: z.enum(["approved", "declined"]).nullable(),
   edition: z.object({
     template: z.string(),
     version: z.literal(1),
-    design: z.record(z.string(), z.union([z.string(), z.boolean()])),
+    design: z
+      .object({ board: boardSchema.optional() })
+      .catchall(z.union([z.string(), z.boolean()])),
   }),
   pass: z.string().regex(tokenFormat).nullable(),
 });

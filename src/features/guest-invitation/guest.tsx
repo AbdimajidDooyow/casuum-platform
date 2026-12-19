@@ -3,8 +3,11 @@ import { PeopleCount } from "@/components/people-count";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useFormStatus } from "react-dom";
-import { BrandMark } from "@/features/landing/brand-mark";
-import { ArrowDown, MailOpen } from "lucide-react";
+import { Envelope, Extras } from "./experience";
+import type { InvitationEvent } from "@/features/invitations/invitation";
+import type { Design, Template } from "@/features/invitations/catalog";
+import { useRef } from "react";
+import { ArrowDown } from "lucide-react";
 import Image from "next/image";
 import { Invitation } from "@/features/invitations/invitation";
 import { findTemplate } from "@/features/invitations/catalog";
@@ -92,22 +95,16 @@ function InvitationLink({ token, lang }: { token: string; lang: Locale }) {
   const invitation = data;
   if (!revealed)
     return (
-      <main className={g.envelope}>
-        <div className={g.letter}>
-          <BrandMark />
-          <p>{so ? "Casuumaad kuu gaar ah" : "An invitation for"}</p>
-          <h1 className={s.heading}>{data.guest}</h1>
-        </div>
-        <button
-          className={s.primary}
-          onClick={() => {
+      <main>
+        <Envelope
+          so={so}
+          guest={data.guest}
+          board={data.design.board}
+          open={() => {
             setRevealed(true);
             void recordOpen(token).catch(() => {});
           }}
-        >
-          <MailOpen aria-hidden />
-          {so ? "Fur casuumaadda" : "Open invitation"}
-        </button>
+        />
       </main>
     );
 
@@ -120,7 +117,11 @@ function InvitationLink({ token, lang }: { token: string; lang: Locale }) {
     if (!updated) setState("missing");
     return saved;
   }
-  return <OpenedInvitation data={invitation} token={token} lang={lang} onReply={saveReply} />;
+  return (
+    <main>
+      <OpenedInvitation data={invitation} token={token} lang={lang} onReply={saveReply} />
+    </main>
+  );
 }
 
 function Decline({ label }: { label: string }) {
@@ -138,20 +139,111 @@ function Decline({ label }: { label: string }) {
   );
 }
 
+export function GuestPreview({
+  event,
+  lang,
+  template,
+  design,
+  photo,
+  photos,
+}: {
+  event: InvitationEvent;
+  lang: Locale;
+  template: Template;
+  design: Design;
+  photo?: string;
+  photos: string[];
+}) {
+  const [open, reveal] = useState(false),
+    [guest, set] = useState("");
+  const so = lang === "so",
+    name = guest.trim() || (so ? "Marti" : "Guest");
+  const data = {
+    ...event,
+    design,
+    guest: name,
+    venue: design.showVenue === false ? "" : event.venue,
+    edition: { template: template.key },
+    permitted: 1,
+    attending: 0,
+    requested: 0,
+    reply: "pending" as const,
+    deadline: null,
+    pass: null,
+    extra_decision: null,
+    repliesClosed: false,
+    has_photo: false,
+    gallery_count: 0,
+  };
+  return (
+    <>
+      <div className={g.sample}>
+        <label>
+          {so ? "Magaca martida" : "Preview guest name"}{" "}
+          <input maxLength={100} value={guest} onChange={(e) => set(e.target.value)} />
+        </label>
+      </div>
+      {open ? (
+        <OpenedInvitation data={data} token="" lang={lang} preview={{ photo, photos }} />
+      ) : (
+        <Envelope so={so} guest={name} board={design.board} open={() => reveal(true)} />
+      )}
+    </>
+  );
+}
+
 function OpenedInvitation({
   data,
   token,
   lang,
   onReply,
+  preview,
 }: {
-  data: Details;
+  data: Omit<Details, "edition"> & { edition: { template: string } };
+  preview?: { photo?: string; photos: string[] };
   token: string;
   lang: Locale;
-  onReply: (form: FormData) => Promise<boolean>;
+  onReply?: (form: FormData) => Promise<boolean>;
 }) {
   const so = lang === "so",
     t = copy[lang];
-  const [photo, setPhoto] = useState<string>();
+  const [photo, setPhoto] = useState<string | undefined>(preview?.photo);
+  const [gallery, setGallery] = useState<string[]>(preview?.photos ?? []);
+  const [missing, setMissing] = useState(false);
+  const print = useRef<HTMLDivElement>(null);
+  const [exportFailed, exportError] = useState(false);
+  useEffect(() => {
+    if (!data.gallery_count) return;
+    const controller = new AbortController();
+    const urls: string[] = [];
+    void Promise.all(
+      Array.from({ length: data.gallery_count }, async (_, i) => {
+        try {
+          const result = await fetch("/" + lang + "/i/photo?slot=" + i, {
+            method: "POST",
+            body: token,
+            signal: controller.signal,
+            cache: "no-store",
+          });
+          if (!result.ok) throw Error();
+          const image = await result.blob();
+          if (!controller.signal.aborted) {
+            const url = URL.createObjectURL(image);
+            urls.push(url);
+            return url;
+          }
+        } catch {
+          if (!controller.signal.aborted) setMissing(true);
+        }
+      }),
+    ).then((list) => {
+      if (!controller.signal.aborted) setGallery(list.map((v) => v ?? ""));
+    });
+    return () => {
+      controller.abort();
+      urls.forEach((v) => URL.revokeObjectURL(v));
+    };
+  }, [data.gallery_count, lang, token]);
   const [feedback, setFeedback] = useState<boolean | null>(null);
   const [count, setCount] = useState<string>();
   const [requested, setRequested] = useState<string>();
@@ -169,12 +261,15 @@ function OpenedInvitation({
     })
       .then((response) => (response.ok ? response.blob() : null))
       .then((blob) => {
+        if (!blob && !controller.signal.aborted) setMissing(true);
         if (blob && !controller.signal.aborted) {
           url = URL.createObjectURL(blob);
           setPhoto(url);
         }
       })
-      .catch(() => {});
+      .catch(() => {
+        if (!controller.signal.aborted) setMissing(true);
+      });
     return () => {
       controller.abort();
       if (url) URL.revokeObjectURL(url);
@@ -183,6 +278,7 @@ function OpenedInvitation({
 
   async function reply(form: FormData) {
     try {
+      if (!onReply) return;
       const saved = await onReply(form);
       setFeedback(saved);
       if (saved) {
@@ -215,7 +311,7 @@ function OpenedInvitation({
   }
 
   return (
-    <main className={g.guest}>
+    <div className={g.guest}>
       <button
         className={g.jump}
         onClick={() => document.getElementById(data.pass ? "pass" : "reply")?.focus()}
@@ -223,8 +319,16 @@ function OpenedInvitation({
         {data.pass ? (so ? "Kaarka gelitaanka" : "Your entry pass") : so ? "Jawaab" : "Reply"}
         <ArrowDown size={16} aria-hidden />
       </button>
-      <div className={g.art}>
-        <Invitation template={template} design={data.design} event={data} photo={photo} />
+      <div className={g.art} data-opening={data.design.board?.opening} ref={print}>
+        <Invitation
+          template={template}
+          design={data.design}
+          event={data}
+          photo={photo}
+          photos={gallery}
+          guest={data.guest}
+          animate
+        />
       </div>
       <div className={g.reply} tabIndex={-1} id="reply">
         <p>{so ? "Ku socota" : "Especially for"}</p>
@@ -236,6 +340,14 @@ function OpenedInvitation({
           })}{" "}
           · {data.permitted.toLocaleString(lang)} {so ? "qof" : "invited"}
         </p>
+        {data.design.board && data.venue && <p>{data.venue}</p>}
+        <Extras
+          board={data.design.board}
+          when={data.starts_at}
+          lang={lang}
+          images={gallery.filter(Boolean)}
+        />
+        {missing && <p>{so ? "Sawir lama helin." : "Some photos are unavailable."}</p>}
         {data.reply === "pending" && !data.repliesClosed && (
           <h2 className={s.sectionTitle}>{so ? "Ma imanaysaa?" : "Can you join us?"}</h2>
         )}
@@ -276,7 +388,11 @@ function OpenedInvitation({
         {data.repliesClosed ? (
           <p>{so ? "Waqtigii jawaabtu wuu dhammaaday." : "Replies have closed."}</p>
         ) : (
-          <form className={s.form} action={reply}>
+          <form
+            className={s.form}
+            action={reply}
+            onSubmit={preview ? (e) => e.preventDefault() : undefined}
+          >
             {data.deadline && (
               <p>
                 {so ? "Ka jawaab ka hor" : "Reply by"}{" "}
@@ -311,10 +427,14 @@ function OpenedInvitation({
                 />
               </label>
             </details>
-            <div className={s.actions}>
-              <SubmitButton>{so ? "Kaydi jawaabta" : "Save reply"}</SubmitButton>
-              <Decline label={so ? "Ma iman karo" : "I can’t come"} />
-            </div>
+            {preview ? (
+              <p>{so ? "Tijaabo keliya." : "Preview only. Replies are disabled."}</p>
+            ) : (
+              <div className={s.actions}>
+                <SubmitButton>{so ? "Kaydi jawaabta" : "Save reply"}</SubmitButton>
+                <Decline label={so ? "Ma iman karo" : "I can’t come"} />
+              </div>
+            )}
           </form>
         )}
         {feedback !== null && (
@@ -328,11 +448,31 @@ function OpenedInvitation({
                 : t.failed}
           </Notice>
         )}
+        {data.design.board && (
+          <button
+            className={s.quiet}
+            disabled={
+              (data.has_photo && !photo) ||
+              data.design.board.layers.some((l) => l.slot !== undefined && !gallery[l.slot])
+            }
+            onClick={async () => {
+              try {
+                exportError(false);
+                await (await import("@/features/invitations/export")).png(print.current!);
+              } catch {
+                exportError(true);
+              }
+            }}
+          >
+            {so ? "Soo dejiso PNG" : "Save artwork as PNG"}
+          </button>
+        )}
+        {exportFailed && <p role="alert">{t.failed}</p>}
         <button className={s.quiet} type="button" onClick={download}>
           {so ? "Soo dejiso casuumaadda" : "Download invitation"}
         </button>
       </div>
-    </main>
+    </div>
   );
 }
 

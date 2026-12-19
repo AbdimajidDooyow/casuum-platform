@@ -28,7 +28,12 @@ export async function POST(request: Request) {
   const token = new TextDecoder().decode(bytes.subarray(0, size));
   if (!/^[a-f0-9]{64}$/.test(token)) return missing();
   const admin = privileged();
-  const { data: path, error } = await admin.rpc("invitation_photo", { token });
+  const slot = new URL(request.url).searchParams.get("slot");
+  if (slot !== null && !/^[0-5]$/.test(slot)) return missing();
+  const { data: path, error } =
+    slot === null
+      ? await admin.rpc("invitation_photo", { token })
+      : await admin.rpc("gallery_photo", { token, slot: Number(slot) });
   if (error || !path) return missing();
   const photo = await admin.storage.from("invitation-assets").download(path);
   if (!photo.data || photo.error) return missing();

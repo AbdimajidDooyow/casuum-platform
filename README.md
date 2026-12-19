@@ -40,6 +40,8 @@ Run `pnpm test:e2e tests/e2e/landing.spec.ts` to check the public experience. Se
 
 ## Invitation studio and guest list
 
+Choose **Invitation** on an event to edit a template, start with blank paper, or preview the opening and reply experience. The [studio guide](docs/creative-studio.md) covers editing, keyboard shortcuts, image limits, publication and verification. Apply the studio migration with `pnpm db:migrate` before running this version against an existing local stack.
+
 - The studio offers a narrow mobile proof and a wider desktop proof of the current draft. Draft edits save automatically, and publishing creates a separate edition for new guest links.
 - Search guests by name, contact, or group, then filter by reply or sort by name or date added. The guest list shows link status, replies, and admissions separately. Link creation records a credential, while delivery takes place through the sharing channel.
 - Removing a guest disables their link and entry pass and moves the record to **Removed guests** with its reply and admission counts. Existing links without per-guest issue or revocation metadata display **Earlier link on file** until a host creates or revokes the link.

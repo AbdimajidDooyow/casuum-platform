@@ -2,6 +2,8 @@ import Link from "next/link";
 import { ArrowRight, ArrowLeft } from "lucide-react";
 import { EventTools } from "@/features/events/navigation";
 import { Invitation } from "@/features/invitations/invitation";
+import { createBoard } from "@/features/invitations/compositions";
+import { photoUrl } from "@/features/invitations/document";
 import { templates, readDesign } from "@/features/invitations/catalog";
 import { BookHeader } from "@/components/event-book";
 import { copy, eventDate } from "@/i18n/locale";
@@ -46,6 +48,7 @@ export default async function EventPage({
     templates.find((item) => item.key === edition?.data?.template_key) ??
     templates.find((item) => item.occasion === e.occasion);
   const design = readDesign(edition?.data?.design ?? {});
+  if (!edition?.data && template) design.board = { ...createBoard(template), occasion: e.occasion };
   const next =
     role === "gate"
       ? "entry"
@@ -107,6 +110,7 @@ export default async function EventPage({
                   locale: e.locale === "so" ? "so" : "en",
                 }}
                 template={template}
+                photos={design.gallery?.map((path) => photoUrl(lang, e.id, path))}
                 design={design}
                 photo={
                   design.asset

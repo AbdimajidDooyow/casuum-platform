@@ -3,35 +3,37 @@ import { z } from "zod";
 import { database } from "@/lib/supabase/server";
 import { findTemplate } from "./catalog";
 
-const settings = z
-  .object({
-    headline: z.string().max(150).optional(),
-    message: z.string().max(360).optional(),
-    accent: z
-      .string()
-      .regex(/^#[a-f0-9]{6}$/i)
-      .optional(),
-    font: z.enum(["classic", "editorial", "sans"]).optional(),
-    showVenue: z.boolean().optional(),
-    asset: z.string().max(500).optional(),
-  })
-  .strict();
-export async function saveInvitation(id: string, key: string, design: unknown, publish: boolean) {
+import { settings } from "./document";
+export async function saveInvitation(
+  id: string,
+  key: string,
+  design: unknown,
+  publish: boolean,
+  expected: number,
+) {
   const value = settings.safeParse(design);
   if (
     !value.success ||
+    !z.int().nonnegative().safeParse(expected).success ||
     !z.uuid().safeParse(id).success ||
     typeof publish !== "boolean" ||
     !findTemplate(key)
   )
-    return false;
+    return null;
   const db = await database();
-  const result = await db.rpc("save_edition", {
+  // A photo removed from the canvas must not remain downloadable by a guest.
+  if (
+    value.data.board &&
+    !value.data.board.layers.some((l) => l.kind === "photo" && l.slot === undefined)
+  )
+    delete value.data.asset;
+  if (publish && value.data.board && !value.data.board.layers.length) return null;
+  const result = await db.rpc("save_studio", {
     e: id,
     template: key,
-    version: 1,
+    expected,
     settings: value.data,
     publish,
   });
-  return !result.error;
+  return result.error ? null : result.data;
 }
