@@ -1,0 +1,46 @@
+import type { Style } from "@/features/invitations/families";
+
+export const galleryCopy = {
+  en: {
+    generic: "Invitation",
+    scratch: "Start from Scratch",
+    all: "All Styles",
+    filter: "Filter designs",
+    expand: "Expand gallery",
+    close: "Close gallery",
+    title: "Invitation designs",
+    none: "No designs are available for this event yet.",
+    photo: "Add a cover photo to replace the illustration.",
+  },
+  so: {
+    generic: "Casuumaad",
+    scratch: "Ka bilow bog madhan",
+    all: "Dhammaan qaababka",
+    filter: "Kala saar naqshadaha",
+    expand: "Ballaarso naqshadaha",
+    close: "Xir naqshadaha",
+    title: "Naqshadaha casuumaadda",
+    none: "Weli ma jiraan naqshado loo heli karo munaasabaddan.",
+    photo: "Ku beddel sawirka mid aad soo geliso.",
+  },
+};
+export const somaliStyles: Record<Style, string> = {
+  Botanical: "Dhir iyo ubax",
+  Romantic: "Jacayl",
+  Watercolor: "Rinji biyo",
+  Luxury: "Raaxo",
+  Playful: "Madadaalo",
+  Illustrated: "Sawir gacmeed",
+  Pop: "Midabbo dhalaalaya",
+  Letterpress: "Daabacaad",
+  Editorial: "Joornaal",
+  Modern: "Casri",
+  Retro: "Waayihii hore",
+  Minimalist: "Fudud",
+  Swiss: "Iswiis",
+  Graphic: "Qaabab",
+  Classic: "Soo jireen",
+  Celestial: "Cir iyo xiddigo",
+  Photographic: "Sawirro",
+  Cultural: "Dhaqan",
+};

@@ -40,7 +40,7 @@ Run `pnpm test:e2e tests/e2e/landing.spec.ts` to check the public experience. Se
 
 ## Invitation studio and guest list
 
-Choose **Invitation** on an event to edit a template, start with blank paper, or preview the opening and reply experience. The [studio guide](docs/creative-studio.md) covers editing, keyboard shortcuts, image limits, publication and verification. Apply the studio migration with `pnpm db:migrate` before running this version against an existing local stack.
+Choose **Invitation** on an event to browse designs for that occasion. Use **All Styles**, choose one of 18 styles, or select **Start from Scratch**. The [studio guide](docs/creative-studio.md) covers the gallery, editing, keyboard shortcuts, image limits, publication and verification. The expanded library uses the existing studio migration and requires no new database setup.
 
 - The studio offers a narrow mobile proof and a wider desktop proof of the current draft. Draft edits save automatically, and publishing creates a separate edition for new guest links.
 - Search guests by name, contact, or group, then filter by reply or sort by name or date added. The guest list shows link status, replies, and admissions separately. Link creation records a credential, while delivery takes place through the sharing channel.

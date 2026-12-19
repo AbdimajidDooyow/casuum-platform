@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import type { Locale } from "@/i18n/locale";
-import { templates } from "@/features/invitations/catalog";
+import { templates } from "@/features/invitations/originals";
 import { BrandMark } from "./brand-mark";
 import { Card } from "./collection";
 import { words } from "./text";

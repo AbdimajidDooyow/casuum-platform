@@ -1,0 +1,225 @@
+.gallery {
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+}
+.header,
+.top,
+.tools {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.header {
+  flex-wrap: wrap;
+}
+.gallery button.scratch {
+  border: 1px solid #cfc3ff;
+  color: #5029c8;
+  background: #f4f1ff;
+  padding-inline: 12px;
+}
+.gallery .tools button {
+  border: 1px solid #dedbe6;
+}
+.gallery .tools select {
+  min-width: 0;
+}
+.results {
+  height: clamp(236px, 35svh, 392px);
+  min-width: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  padding: 5px 7px 12px;
+  scrollbar-color: #c4bdd5 transparent;
+  scroll-padding: 10px;
+}
+.gallery .results h3 {
+  font-size: 14px;
+  margin: 0 0 10px;
+  letter-spacing: -0.02em;
+}
+.results section + section {
+  margin-top: 19px;
+  padding-top: 15px;
+  border-top: 1px solid #eae7ef;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px 12px;
+}
+.gallery .grid button {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border-radius: 3px;
+  font-size: 12px;
+  text-align: center;
+  justify-content: flex-start;
+  overflow-wrap: anywhere;
+}
+.gallery .grid button[aria-pressed="true"],
+.gallery .grid button:hover {
+  background: transparent;
+  color: #542ecc;
+}
+.stock {
+  width: 100%;
+  display: block;
+  aspect-ratio: 5/7;
+  position: relative;
+  overflow: hidden;
+  box-shadow:
+    0 2px 6px #2415391f,
+    0 0 0 1px #2e144214;
+}
+.grid button:hover .stock {
+  outline: 1px solid #7655e3;
+  outline-offset: 2px;
+}
+.grid button[aria-pressed="true"] .stock {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.selected {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  bottom: 4px;
+  right: 4px;
+  width: 22px;
+  height: 22px;
+  background: var(--primary);
+  color: white;
+  border-radius: 50%;
+}
+.modal {
+  margin: auto;
+  width: min(96vw, 1130px);
+  height: min(93dvh, 920px);
+  max-width: none;
+  max-height: none;
+  border-radius: 16px;
+  color: var(--type);
+  background: white;
+  overflow: hidden;
+}
+.modal[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.modal::backdrop {
+  background: #1c103c9e;
+}
+body:has(.modal[open]) {
+  overflow: hidden;
+}
+.top {
+  padding: 16px 20px 16px 28px;
+  border-bottom: 1px solid var(--line);
+}
+.top span {
+  font-weight: 500;
+  color: #676072;
+}
+.main {
+  display: grid;
+  grid-template-columns: 218px minmax(0, 1fr);
+  min-height: 0;
+}
+.main nav {
+  overflow: auto;
+  scrollbar-width: thin;
+  padding: 12px;
+  overscroll-behavior: contain;
+}
+.gallery .main nav button {
+  justify-content: space-between;
+  width: 100%;
+  padding: 10px 13px;
+  min-height: 42px;
+}
+.main nav span {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.main .results {
+  height: 100%;
+  padding: 22px 30px;
+  overscroll-behavior: contain;
+  background: #f7f6f9;
+}
+.main .results h3 {
+  font-size: 18px;
+  margin: 0 0 18px;
+}
+.gallery .main .grid button {
+  font-size: 14px;
+  gap: 12px;
+}
+.main .grid {
+  gap: 22px;
+}
+.mobileFilter {
+  display: none;
+}
+@media (min-width: 740px) {
+  .main .grid:has(> button:nth-child(4)) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 840px) {
+  .main {
+    grid-template-columns: 100%;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .main nav {
+    display: none;
+  }
+  .mobileFilter {
+    display: block;
+    padding: 12px 20px;
+  }
+  .main .results {
+    padding: 18px 20px;
+  }
+  .top {
+    padding: 12px 14px 12px 20px;
+  }
+  .top span {
+    display: none;
+  }
+}
+@media (max-width: 560px) {
+  .modal {
+    width: 100vw;
+    height: 100dvh;
+    border-radius: 0;
+  }
+  .top {
+    padding: 10px 13px;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .gallery .top h2 {
+    font-size: 17px;
+  }
+  .gallery .top .scratch {
+    padding: 6px 7px;
+    font-size: 12px;
+  }
+  .main .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .gallery .main .grid button {
+    font-size: 13px;
+  }
+  .main .results {
+    padding: 14px 18px;
+  }
+  .mobileFilter {
+    padding: 10px 14px;
+  }
+}

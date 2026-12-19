@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { parseEnv } from "node:util";
 import { test, expect, type Page } from "@playwright/test";
 import { createServerClient } from "@supabase/ssr";
-import { templates } from "../../src/features/invitations/catalog";
+import { collections, occasions, type Occasion } from "../../src/features/invitations/catalog";
 import sharp from "sharp";
 import axe from "axe-core";
 
@@ -13,7 +13,7 @@ const accounts = JSON.parse(readFileSync(".casuum-local/accounts.json", "utf8"))
   email: string;
   password: string;
 }[];
-async function eventFixture(page: Page) {
+async function eventFixture(page: Page, kind: Occasion = "dinner") {
   expect(env.NEXT_PUBLIC_SUPABASE_URL).toBe("http://127.0.0.1:57421");
   const account = accounts.find((a) => a.role === "owner")!;
   const cookies = new Map<string, string>();
@@ -30,7 +30,7 @@ async function eventFixture(page: Page) {
   expect((await db.auth.signInWithPassword(account)).error).toBeNull();
   const result = await db.rpc("create_event", {
     event_title: "Phase review " + randomUUID(),
-    kind: "dinner",
+    kind,
     starts: "2028-06-15T15:00:00Z",
     guest_limit: 30,
     language_code: "en",
@@ -45,7 +45,71 @@ async function eventFixture(page: Page) {
   return { id: String(result.data), db };
 }
 
-test("all designs keep long invitation text visible at phone width and offer a wider proof", async ({
+test("gallery follows the saved occasion and renders just the nearby previews", async ({
+  page,
+}, info) => {
+  test.setTimeout(180000);
+  for (const [i, kind] of occasions.entries()) {
+    const width = [320, 390, 768, 1024, 1366, 1440, 390, 768][i];
+    const so = kind === "other";
+    await page.setViewportSize({ width, height: 880 });
+    const { id } = await eventFixture(page, kind);
+    await page.goto("/" + (so ? "so" : "en") + "/events/" + id + "/design");
+    const groups = collections(kind);
+    const expected = groups.flatMap((g) => g.items);
+    const cards = page.locator("[data-template]");
+    await expect(cards).toHaveCount(expected.length);
+    expect(
+      await cards.evaluateAll((nodes) => nodes.map((n) => n.getAttribute("data-template"))),
+    ).toEqual(expected.map((t) => t.key));
+    await cards.first().locator("svg[data-ready=true]").waitFor();
+    expect(await cards.locator("svg[data-print]").count()).toBeLessThan(18);
+    if (!so) {
+      await page.getByLabel("Invitation title").fill("The gathering");
+      await page.getByLabel("Personal message").fill("Come celebrate with us");
+    }
+    await page
+      .getByRole("button", { name: so ? "Ballaarso naqshadaha" : "Expand gallery" })
+      .click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog.locator("[data-template]")).toHaveCount(expected.length);
+    await dialog.locator("[data-template]").last().scrollIntoViewIfNeeded();
+    await dialog.locator("[data-template]").last().locator("[data-ready=true]").waitFor();
+    await expect(dialog.locator("[data-template]").first().locator("[data-print]")).toHaveCount(0);
+    expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    const style = groups[17 - i];
+    if (width <= 840) await dialog.getByRole("combobox").selectOption(style.style);
+    else
+      await dialog
+        .getByRole("navigation")
+        .getByRole("button", { name: new RegExp(style.style) })
+        .click();
+    await expect(cards).toHaveCount(style.items.length);
+    const choice = cards.first();
+    await choice.locator("svg[data-ready=true]").waitFor();
+    const proof = await choice.locator("svg[data-print]").textContent();
+    const snapshot = (el: Element) =>
+      Array.from(el.querySelectorAll("[data-layer]"), (l) => [
+        l.getAttribute("transform"),
+        l.getAttribute("color"),
+        l.textContent,
+      ]);
+    const layers = await choice.evaluate(snapshot);
+    if (!so) expect(proof).toContain("Come celebrate with us");
+    await page.screenshot({ path: info.outputPath(kind + "-gallery.png") });
+    await choice.click();
+    await expect(dialog).not.toBeVisible();
+    await page.locator("article svg[data-ready=true]").waitFor();
+    expect(await page.locator("article").evaluate(snapshot)).toEqual(layers);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    await page
+      .getByRole("combobox", { name: so ? "Kala saar naqshadaha" : "Filter designs" })
+      .selectOption("");
+    await expect(cards).toHaveCount(expected.length);
+  }
+});
+
+test("all dinner designs keep long invitation text visible at phone width and offer a wider proof", async ({
   page,
 }, testInfo) => {
   test.setTimeout(120000);
@@ -60,7 +124,7 @@ test("all designs keep long invitation text visible at phone width and offer a w
     .fill(
       "We would love to share an evening of dinner, music and good company with you. ".repeat(4),
     );
-  for (const template of templates) {
+  for (const template of collections("dinner").flatMap((g) => g.items)) {
     await page.getByRole("button", { name: template.name, exact: true }).click();
     const paper = page.getByRole("article", { name: template.name, exact: true });
     expect(
@@ -112,7 +176,7 @@ test("studio creates, recovers, exports and publishes layered artwork", async ({
   await page.goto("/en/events/" + id + "/design");
   await page.locator("article svg[data-ready=true]").waitFor();
   await page.getByLabel("Invitation title").fill("Hodan & Ali");
-  await btn("Garden Letter").click();
+  await btn("Orchard Wall").click();
   await page.getByLabel("Personal message").fill("Together by the sea");
   await expect(page.getByRole("status")).toContainText("saved", { timeout: 15000 });
   await page.screenshot({ path: info.outputPath("studio.png") });
@@ -123,7 +187,7 @@ test("studio creates, recovers, exports and publishes layered artwork", async ({
     ).violations.map((v) => [v.id, v.nodes[0].target]),
   );
   expect.soft(violations).toEqual([]);
-  await btn("Blank canvas").click();
+  await btn("Start from Scratch").click();
   await btn("Place event details").click();
   await btn("Add").click();
   await page.getByLabel("Search library").fill("flower");
@@ -148,7 +212,8 @@ test("studio creates, recovers, exports and publishes layered artwork", async ({
   await expect(page.locator("[data-hit]")).toHaveCount(5);
   await btn("Unlock").click();
   await btn("Design").click();
-  await btn("Coastal Post").click();
+  await page.getByLabel("Filter designs").selectOption("Photographic");
+  await btn("Wide Angle").click();
   const buffer = await sharp({
     create: { width: 200, height: 300, channels: 3, background: "#158775" },
   })
@@ -283,6 +348,8 @@ test("mobile guest list searches, sorts, paginates, edits and retains removed gu
   await page.getByLabel("Find a guest").fill("late@example.test");
   await page.getByRole("combobox", { name: "Reply", exact: true }).selectOption("pending");
   await page.getByRole("button", { name: "Search", exact: true }).click();
+  // This guest may already be visible before the filtered page replaces the list.
+  await expect(page.getByRole("listitem")).toHaveCount(1);
   const guest = page.getByRole("listitem").filter({ hasText: "Guest 25" });
   await expect(guest).toContainText("No link yet");
   await expect(guest).toContainText("Awaiting reply");

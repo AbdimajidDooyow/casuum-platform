@@ -3,7 +3,7 @@ import { EventNav } from "@/features/events/navigation";
 import { notFound } from "next/navigation";
 import { BookHeader } from "@/components/event-book";
 import { workspace } from "@/features/events/workspace";
-import { templates, readDesign } from "@/features/invitations/catalog";
+import { findTemplate, defaultTemplate, readDesign } from "@/features/invitations/catalog";
 import { Studio } from "@/features/invitations/studio";
 import { createBoard } from "@/features/invitations/compositions";
 import { copy } from "@/i18n/locale";
@@ -31,9 +31,8 @@ export default async function DesignPage({
   if (availability.error) throw Error("Templates unavailable");
   const paused = availability.data.map((r) => r.template_key);
   const template = data
-    ? templates.find((t) => t.key === data.template_key && data.template_version === 1)
-    : (templates.find((t) => t.occasion === event.occasion && !paused.includes(t.key)) ??
-      templates.find((t) => !paused.includes(t.key)));
+    ? data.template_version === 1 && findTemplate(data.template_key)
+    : defaultTemplate(event.occasion, paused);
   if (data && !template) throw Error("Template unavailable");
   return (
     <>

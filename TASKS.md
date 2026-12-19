@@ -302,4 +302,13 @@ This requested work proceeds independently of deployment readiness. Keep the lan
 - [x] 2. Build editable art collections, shared rendering, text fitting and image export.
 - [x] 3. Deliver quick and blank starts, direct manipulation, contextual tools, design assistance and recovery.
 - [x] 4. Share opening, animation, music, countdown, gallery and reply presentation between preview and guests.
-- [ ] 5. Verify on local Supabase and Chrome, refine rendered layouts and document measured results and limits.
+- [x] 5. Verify on local Supabase and Chrome, refine rendered layouts and document measured results and limits.
+
+## Invitation library expansion
+
+- [x] Index templates by event occasion and style, preserving existing keys and editions.
+- [x] Create and review three distinct editable templates in each of the 18 styles for all eight occasions.
+- [x] Add occasion-scoped browsing, accurate lazy previews and a separate scratch start.
+- [x] Verify coverage, filtering, customization, persistence and responsive rendering.
+
+The [Studio guide](docs/creative-studio.md) covers 432 new occasion editions and 20 original designs. On December 19, 2026, 29 unit tests, 28 database tests, lint, formatting, TypeScript and the production build passed. The Chrome run passed 19 of 20 selected scenarios. The mobile guest-list test timed out during search. After adding a wait for the filtered list and refining four compositions, all five Studio and guest scenarios passed together. Checks used local Supabase and browser viewports from 320 to 1440 pixels. Physical device testing and native Somali review remain open.

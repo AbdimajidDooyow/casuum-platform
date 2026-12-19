@@ -12,8 +12,8 @@ import {
 } from "lucide-react";
 import { copy, type Locale } from "@/i18n/locale";
 import { Invitation } from "@/features/invitations/invitation";
-import { createBoard } from "@/features/invitations/compositions";
-import { templates, type Template } from "@/features/invitations/catalog";
+import type { Template } from "@/features/invitations/catalog";
+import { createOriginalBoard, templates } from "@/features/invitations/originals";
 import { usePostcard } from "./postcard";
 import { words } from "./text";
 import s from "./collection.module.css";
@@ -58,7 +58,7 @@ export function Card({
           timezone: "Africa/Mogadishu",
         }}
         design={{
-          board: cover && hasSampleCover(template.key) ? undefined : createBoard(template),
+          board: cover && hasSampleCover(template.key) ? undefined : createOriginalBoard(template),
           message: guest ? words[lang].dear + " " + guest : undefined,
         }}
       />

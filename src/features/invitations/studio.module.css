@@ -298,38 +298,17 @@
 .studio details[open] summary:after {
   content: "−";
 }
-.choices,
 .library {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
-.choices {
-  grid-auto-rows: max-content;
-  max-height: clamp(194px, 33svh, 355px);
-  padding: 5px;
-  overflow: auto;
-  scrollbar-width: thin;
-}
-.studio .choices button,
 .studio .library button {
   display: flex;
   flex-direction: column;
-  justify-content: start;
   padding: 5px;
   font-size: 12px;
   text-align: center;
-}
-.studio .choices button[aria-pressed="true"] {
-  outline: 2px solid var(--primary);
-}
-.choices span {
-  aspect-ratio: 5 / 7;
-  flex-shrink: 0;
-  width: 100%;
-  box-shadow: 0 2px 6px #3024541f;
-}
-.studio .library button {
   background: #faf9fc;
   justify-content: center;
 }

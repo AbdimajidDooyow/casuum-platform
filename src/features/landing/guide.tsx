@@ -1,5 +1,5 @@
 import { Check, CheckCheck, Link2, QrCode } from "lucide-react";
-import { templates } from "@/features/invitations/catalog";
+import { templates } from "@/features/invitations/originals";
 import type { Locale } from "@/i18n/locale";
 import { Card } from "./collection";
 import { words } from "./text";

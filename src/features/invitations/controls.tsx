@@ -26,7 +26,7 @@ export const fieldNames = {
   occasion: "Nooca",
 };
 export const layerName = (l: Layer, so: boolean) =>
-  l.art
+  l.art && l.kind === "art"
     ? assets[l.art][so ? 2 : 1]
     : l.field
       ? so

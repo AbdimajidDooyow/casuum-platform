@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { Asset } from "./document";
+import { Engraving } from "./engraving";
 
 const repeat = (count: number, draw: (i: number) => ReactNode) =>
   Array.from({ length: count }, (_, i) => <g key={i}>{draw(i)}</g>);
@@ -217,6 +218,8 @@ function Drawing({ name }: { name: Asset }) {
     case "rule":
     case "box":
       return <rect width="100" height="100" />;
+    default:
+      return <Engraving name={name} />;
   }
 }
 export function Art({ name, w, h, fill }: { name: Asset; w: number; h: number; fill: string }) {

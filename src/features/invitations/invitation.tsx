@@ -58,7 +58,7 @@ export function Invitation({
   return (
     <div className={s.paper}>
       <article
-        className={s.sheet + " " + s[t.layout]}
+        className={s.sheet + " " + s[t.layout ?? "column"]}
         style={style}
         aria-label={t.name}
         lang={event.locale}
@@ -69,9 +69,7 @@ export function Invitation({
             <Image unoptimized src={photo} alt="" fill className={s.photo} />
           </span>
         ) : (
-          <span className={s.art}>
-            <Ornament motif={t.motif} />
-          </span>
+          <span className={s.art}>{t.motif && <Ornament motif={t.motif} />}</span>
         )}
         <span className={s.title}>{design.headline || event.title}</span>
         {design.message && <span className={s.message}>{design.message}</span>}

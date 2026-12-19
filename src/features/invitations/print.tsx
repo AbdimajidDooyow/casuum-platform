@@ -2,6 +2,7 @@
 import Image from "next/image";
 import { useId, useEffect, useState, memo } from "react";
 import { eventDate, copy } from "@/i18n/locale";
+import { galleryCopy } from "@/i18n/gallery";
 import type { InvitationEvent } from "./invitation";
 import type { Template, Design } from "./catalog";
 import { type Layer, W, H } from "./document";
@@ -20,6 +21,7 @@ export function content(l: Layer, event: InvitationEvent, d: Design, t: Template
     case "venue":
       return d.showVenue === false ? "" : event.venue;
     case "occasion":
+      if (t.family && t.occasion === "other") return galleryCopy[event.locale].generic;
       return copy[event.locale].kinds[d.board?.occasion ?? t.occasion];
     case "date":
       return eventDate(event.starts_at, event.locale, event.timezone, {
@@ -75,6 +77,7 @@ function Mask({ l }: { l: Layer }) {
 }
 function Portrait({ l, photo, id }: { l: Layer; photo?: string; id: string }) {
   const { w, h } = l,
+    size = Math.min(w, h) * 0.66,
     z = l.zoom ?? 1,
     x = (w - w * z) * (l.cropX ?? 0.5),
     y = (h - h * z) * (l.cropY ?? 0.5);
@@ -101,6 +104,13 @@ function Portrait({ l, photo, id }: { l: Layer; photo?: string; id: string }) {
               }}
             />
           </foreignObject>
+        ) : l.art ? (
+          <g color="#fff3db">
+            <rect width={w} height={h} fill={l.color} />
+            <g transform={`translate(${(w - size) / 2} ${h * 0.54 - size / 2})`}>
+              <Art name={l.art} w={size} h={size} fill="#fff3db" />
+            </g>
+          </g>
         ) : (
           <>
             <rect width={w} height={h} fill="#b2dcdf" />
@@ -117,6 +127,12 @@ function Portrait({ l, photo, id }: { l: Layer; photo?: string; id: string }) {
   );
 }
 
+// Text fitting changes only the font. Reuse the measuring surface across proofs.
+let measure: CanvasRenderingContext2D | null | undefined;
+function measuringContext() {
+  if (measure === undefined) measure = document.createElement("canvas").getContext("2d");
+  return measure;
+}
 const Impression = memo(function Impression({
   l,
   text,
@@ -132,10 +148,7 @@ const Impression = memo(function Impression({
 }) {
   const id = "p" + useId().replace(/[^\w-]/g, ""),
     { w, h } = l;
-  const result =
-    l.kind === "text" && text
-      ? fit(l, text, ready ? document.createElement("canvas").getContext("2d") : null)
-      : null;
+  const result = l.kind === "text" && text ? fit(l, text, ready ? measuringContext() : null) : null;
   const fill = l.gradient ? `url(#${id}g)` : l.color;
   return (
     <g

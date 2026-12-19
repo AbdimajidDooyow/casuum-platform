@@ -18,7 +18,7 @@ import {
   X,
 } from "lucide-react";
 import { copy, type Locale } from "@/i18n/locale";
-import { findTemplate, type Template } from "./catalog";
+import { findTemplate, scratch, type Template, type Occasion } from "./catalog";
 import { type Board, type Layer, type Design, photoUrl, clamp } from "./document";
 import { Invitation, type InvitationEvent } from "./invitation";
 import { Canvas } from "./canvas";
@@ -37,7 +37,7 @@ type Props = {
   revision: number;
   id: string;
   locale: Locale;
-  event: InvitationEvent;
+  event: InvitationEvent & { occasion: Occasion };
   paused: string[];
   initialTemplate: string;
   initialDesign: Design;
@@ -117,7 +117,8 @@ export function Studio({
     change({ board: { ...board, ...v } });
   }
   function choose(next?: Template) {
-    const b: Board = next ? createBoard(next) : { version: 2, paper: "#fffcf4", layers: [] };
+    const selection = next ?? scratch(event.occasion);
+    const b = createBoard(selection);
     Object.assign(b, {
       occasion: event.occasion,
       music: board?.music,
@@ -126,7 +127,7 @@ export function Studio({
       monogram: board?.monogram,
     });
     commit({
-      key: next?.key ?? key,
+      key: selection.key,
       design: {
         ...design,
         font: undefined,
@@ -254,7 +255,7 @@ export function Studio({
         !board ||
         draft.recovery ||
         (e.target instanceof HTMLElement &&
-          e.target.closest("input,textarea,select,[contenteditable]"))
+          e.target.closest("input,textarea,select,[contenteditable],dialog"))
       )
         return;
       const mod = e.metaKey || e.ctrlKey,
@@ -554,6 +555,7 @@ export function Studio({
                 {tab === 0 && (
                   <Quick
                     {...shared}
+                    photo={photo}
                     template={template}
                     event={event}
                     paused={paused}

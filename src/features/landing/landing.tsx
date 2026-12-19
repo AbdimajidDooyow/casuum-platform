@@ -14,7 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { copy, type Locale } from "@/i18n/locale";
-import { findTemplate, templates } from "@/features/invitations/catalog";
+import { findTemplate, templates } from "@/features/invitations/originals";
 import { Collection, Preview, type Sample } from "./collection";
 
 import { BrandMark } from "./brand-mark";

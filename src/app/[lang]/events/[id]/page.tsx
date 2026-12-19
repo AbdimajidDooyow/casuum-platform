@@ -4,7 +4,7 @@ import { EventTools } from "@/features/events/navigation";
 import { Invitation } from "@/features/invitations/invitation";
 import { createBoard } from "@/features/invitations/compositions";
 import { photoUrl } from "@/features/invitations/document";
-import { templates, readDesign } from "@/features/invitations/catalog";
+import { findTemplate, defaultTemplate, readDesign } from "@/features/invitations/catalog";
 import { BookHeader } from "@/components/event-book";
 import { copy, eventDate } from "@/i18n/locale";
 import { workspace } from "@/features/events/workspace";
@@ -45,8 +45,7 @@ export default async function EventPage({
         .limit(3)
     : null;
   const template =
-    templates.find((item) => item.key === edition?.data?.template_key) ??
-    templates.find((item) => item.occasion === e.occasion);
+    (edition?.data && findTemplate(edition.data.template_key)) || defaultTemplate(e.occasion);
   const design = readDesign(edition?.data?.design ?? {});
   if (!edition?.data && template) design.board = { ...createBoard(template), occasion: e.occasion };
   const next =

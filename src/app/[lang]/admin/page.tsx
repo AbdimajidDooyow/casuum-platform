@@ -70,7 +70,11 @@ export default async function Admin({
           ? so
             ? "Tixraaca"
             : "Payment reference"
-          : "";
+          : tab === "templates"
+            ? so
+              ? "Magac, qaab ama munaasabad"
+              : "Name, style or occasion"
+            : "";
   const href = (n: number) => "?" + new URLSearchParams({ ...filters, p: String(n) });
   const messages: Record<string, string> = {
     ok: t.updated,

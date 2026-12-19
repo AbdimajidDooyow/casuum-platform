@@ -1,34 +1,13 @@
-import { useState, memo, useMemo, useDeferredValue } from "react";
+import { Gallery } from "./gallery";
 import { Advice } from "./assistance";
 import Image from "next/image";
-import { copy, type Locale } from "@/i18n/locale";
-import { type Template, templates } from "./catalog";
+import type { Locale } from "@/i18n/locale";
+import { type Template, type Occasion } from "./catalog";
 import { type Board, type Design } from "./document";
-import { styles, createBoard } from "./compositions";
-import { Print } from "./print";
 import { Color, Paint } from "./controls";
 import type { InvitationEvent } from "./invitation";
 import s from "./studio.module.css";
 
-const Thumbnail = memo(function Thumbnail({
-  template,
-  event,
-  headline,
-}: {
-  template: Template;
-  event: InvitationEvent;
-  headline?: string;
-}) {
-  const board = useMemo(
-    () => ({ ...createBoard(template), occasion: event.occasion }),
-    [template, event.occasion],
-  );
-  return (
-    <span aria-hidden>
-      <Print template={template} design={{ board, headline }} event={event} />
-    </span>
-  );
-});
 type Props = {
   design: Design;
   lang: Locale;
@@ -43,6 +22,7 @@ export function Quick({
   change,
   upload,
   template,
+  photo,
   choose,
   paused,
   event,
@@ -52,60 +32,16 @@ export function Quick({
   template: Template;
   choose: (t?: Template) => void;
   paused: string[];
-  event: InvitationEvent;
+  event: InvitationEvent & { occasion: Occasion };
+  photo?: string;
   reset: () => void;
   undoReset?: () => void;
 }) {
-  const [filter, setFilter] = useState("");
-  const headline = useDeferredValue(design.headline);
   const so = lang === "so",
     b = design.board!;
-  const available = templates.filter(
-    (v) =>
-      !paused.includes(v.key) && (!filter || v.occasion === filter || styles[v.key] === filter),
-  );
   return (
     <>
-      <div className={s.row}>
-        <h2>{so ? "Naqshad" : "Design"}</h2>
-        <button onClick={() => choose()}>
-          <span aria-hidden>+</span> {so ? "Bog madhan" : "Blank canvas"}
-        </button>
-      </div>
-      <select
-        aria-label={so ? "Kala saar" : "Filter designs"}
-        value={filter}
-        onChange={(e) => setFilter(e.target.value)}
-      >
-        <option value="">{so ? "Dhammaan" : "All occasions"}</option>
-        {Object.entries(copy[lang].kinds).map(([v, l]) => (
-          <option key={v} value={v}>
-            {l}
-          </option>
-        ))}
-        <optgroup label={so ? "Qaab" : "Style"}>
-          {Array.from(new Set(Object.values(styles)))
-            .sort()
-            .map((style) => (
-              <option key={style}>{style}</option>
-            ))}
-        </optgroup>
-      </select>
-      <div className={s.choices} role="group" aria-label={so ? "Naqshadaha" : "Invitation designs"}>
-        {available.map((t) => (
-          <button
-            key={t.key}
-            aria-label={t.name}
-            title={styles[t.key]}
-            aria-pressed={t.key === template.key && !!b.layers.length}
-            onClick={() => choose(t)}
-          >
-            <Thumbnail template={t} event={event} headline={headline} />
-            {t.name}
-          </button>
-        ))}
-      </div>
-      {!available.length && <p>{so ? "Dooro nooc kale." : "Try another occasion."}</p>}
+      <Gallery {...{ event, lang, template, photo, design, choose, paused }} />
       <label>
         {so ? "Cinwaan" : "Invitation title"}
         <input
@@ -205,7 +141,7 @@ export function Quick({
               asset: undefined,
               board: {
                 ...b,
-                layers: b.layers.filter((l) => l.kind !== "photo" || l.slot !== undefined),
+                layers: b.layers.filter((l) => l.kind !== "photo" || l.slot !== undefined || l.art),
               },
             })
           }
