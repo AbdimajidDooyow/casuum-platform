@@ -6,7 +6,17 @@ import { type Locale, copy } from "@/i18n/locale";
 import { whatsappLink } from "./presentation";
 import { issue, revokeLink } from "./actions";
 import s from "@/components/event-book.module.css";
-export function ShareInvitation({ id, guest, lang }: { id: string; guest: string; lang: Locale }) {
+export function ShareInvitation({
+  id,
+  guest,
+  lang,
+  name,
+}: {
+  id: string;
+  guest: string;
+  name: string;
+  lang: Locale;
+}) {
   const so = lang === "so",
     [link, setLink] = useState(""),
     [failed, setFailed] = useState(false),
@@ -32,6 +42,9 @@ export function ShareInvitation({ id, guest, lang }: { id: string; guest: string
     : "Creating a new link replaces this guest’s previous invitation link and entry pass.";
   return (
     <ActionDialog label={so ? "Casuum" : "Invite"} cancel={copy[lang].cancel}>
+      <p className={s.eyebrow}>
+        {so ? "Ku socota" : "For"} {name}
+      </p>
       {link ? (
         <>
           <label className={s.field}>
@@ -40,7 +53,7 @@ export function ShareInvitation({ id, guest, lang }: { id: string; guest: string
           </label>
           <div className={s.actions}>
             <button
-              className={s.quiet}
+              className={s.primary}
               onClick={async () => {
                 try {
                   await navigator.clipboard.writeText(link);
@@ -54,7 +67,7 @@ export function ShareInvitation({ id, guest, lang }: { id: string; guest: string
               {copied ? (so ? "La guuriyay" : "Copied") : so ? "Koobi garee" : "Copy link"}
             </button>
             <a
-              className={s.primary}
+              className={s.secondary}
               href={whatsappLink(link, lang)}
               target="_blank"
               rel="noreferrer"

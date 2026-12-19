@@ -1,7 +1,10 @@
-﻿"use client";
+"use client";
+import { PeopleCount } from "@/components/people-count";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useFormStatus } from "react-dom";
+import { BrandMark } from "@/features/landing/brand-mark";
+import { ArrowDown, MailOpen } from "lucide-react";
 import Image from "next/image";
 import { Invitation } from "@/features/invitations/invitation";
 import { findTemplate } from "@/features/invitations/catalog";
@@ -58,7 +61,7 @@ function InvitationLink({ token, lang }: { token: string; lang: Locale }) {
 
   if (state === "loading")
     return (
-      <main className={s.frame}>
+      <main className={s.loading}>
         <p role="status">{so ? "Casuumaadda ayaa furmaysa…" : "Opening your invitation…"}</p>
       </main>
     );
@@ -90,8 +93,11 @@ function InvitationLink({ token, lang }: { token: string; lang: Locale }) {
   if (!revealed)
     return (
       <main className={g.envelope}>
-        <p>{so ? "Casuumaad kuu gaar ah" : "An invitation for"}</p>
-        <h1 className={s.heading}>{data.guest}</h1>
+        <div className={g.letter}>
+          <BrandMark />
+          <p>{so ? "Casuumaad kuu gaar ah" : "An invitation for"}</p>
+          <h1 className={s.heading}>{data.guest}</h1>
+        </div>
         <button
           className={s.primary}
           onClick={() => {
@@ -99,6 +105,7 @@ function InvitationLink({ token, lang }: { token: string; lang: Locale }) {
             void recordOpen(token).catch(() => {});
           }}
         >
+          <MailOpen aria-hidden />
           {so ? "Fur casuumaadda" : "Open invitation"}
         </button>
       </main>
@@ -209,10 +216,17 @@ function OpenedInvitation({
 
   return (
     <main className={g.guest}>
+      <button
+        className={g.jump}
+        onClick={() => document.getElementById(data.pass ? "pass" : "reply")?.focus()}
+      >
+        {data.pass ? (so ? "Kaarka gelitaanka" : "Your entry pass") : so ? "Jawaab" : "Reply"}
+        <ArrowDown size={16} aria-hidden />
+      </button>
       <div className={g.art}>
         <Invitation template={template} design={data.design} event={data} photo={photo} />
       </div>
-      <div className={g.reply}>
+      <div className={g.reply} tabIndex={-1} id="reply">
         <p>{so ? "Ku socota" : "Especially for"}</p>
         <h1 className={s.heading}>{data.guest}</h1>
         <p className={s.intro}>
@@ -222,9 +236,11 @@ function OpenedInvitation({
           })}{" "}
           · {data.permitted.toLocaleString(lang)} {so ? "qof" : "invited"}
         </p>
-        <h2 className={s.sectionTitle}>{so ? "Ma imanaysaa?" : "Can you join us?"}</h2>
+        {data.reply === "pending" && !data.repliesClosed && (
+          <h2 className={s.sectionTitle}>{so ? "Ma imanaysaa?" : "Can you join us?"}</h2>
+        )}
         {data.reply !== "pending" && (
-          <p className={s.notice}>
+          <p className={s.notice} role="status">
             {data.reply === "accepted"
               ? (so ? "La xaqiijiyay" : "Confirmed") + " · " + data.attending.toLocaleString(lang)
               : so
@@ -253,6 +269,10 @@ function OpenedInvitation({
             {so ? "Codsiga kuraasta lama oggolaan." : "Your request for extra places was declined."}
           </p>
         )}
+        {data.pass && <EntryPass key={data.pass} pass={data.pass} lang={lang} />}
+        {data.reply !== "pending" && !data.repliesClosed && (
+          <h2 className={s.sectionTitle}>{so ? "Beddel jawaabta" : "Change your reply"}</h2>
+        )}
         {data.repliesClosed ? (
           <p>{so ? "Waqtigii jawaabtu wuu dhammaaday." : "Replies have closed."}</p>
         ) : (
@@ -266,18 +286,14 @@ function OpenedInvitation({
                 })}
               </p>
             )}
-            <label className={s.field}>
-              {so ? "Immisa qof ayaa imanaya?" : "How many will attend?"}
-              <input
-                type="number"
-                name="count"
-                min={1}
-                max={data.permitted}
-                value={count ?? String(data.attending || 1)}
-                onChange={(event) => setCount(event.target.value)}
-                required
-              />
-            </label>
+            <PeopleCount
+              label={so ? "Immisa qof ayaa imanaya?" : "How many will attend?"}
+              lang={lang}
+              name="count"
+              max={data.permitted}
+              value={count ?? String(data.attending || 1)}
+              onChange={setCount}
+            />
             <details open={data.requested > 0 || undefined}>
               <summary className={s.quiet}>
                 {so ? "Codso kuraas dheeraad ah" : "Ask for extra places"}
@@ -286,6 +302,7 @@ function OpenedInvitation({
                 {so ? "Kuraas dheeraad ah" : "Extra places requested"}
                 <input
                   type="number"
+                  inputMode="numeric"
                   name="extra"
                   min={0}
                   max={100}
@@ -311,7 +328,6 @@ function OpenedInvitation({
                 : t.failed}
           </Notice>
         )}
-        {data.pass && <EntryPass key={data.pass} pass={data.pass} lang={lang} />}
         <button className={s.quiet} type="button" onClick={download}>
           {so ? "Soo dejiso casuumaadda" : "Download invitation"}
         </button>
@@ -341,7 +357,7 @@ function EntryPass({ pass, lang }: { pass: string; lang: Locale }) {
     };
   }, [pass]);
   return (
-    <section className={g.pass}>
+    <section className={g.pass} id="pass" tabIndex={-1}>
       <h2 className={s.sectionTitle}>{so ? "Kaarka gelitaanka" : "Your entry pass"}</h2>
       {qr && (
         <Image

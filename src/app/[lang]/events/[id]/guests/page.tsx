@@ -1,3 +1,4 @@
+import { EventNav } from "@/features/events/navigation";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BookHeader, Notice } from "@/components/event-book";
@@ -67,13 +68,12 @@ export default async function Guests({
     role === "inviter" ? (await db.rpc("team_roster", { e: event.id })).data?.[0] : undefined;
   const placesLeft = allowance ? Math.max(0, allowance.allowance - allowance.used) : 0;
   const editable = ["published", "draft"].includes(event.state);
+  const hasList = Boolean(data?.length || term || reply || recentFirst || page > 1);
   return (
     <>
       <BookHeader workspace locale={lang} switchPath={"events/" + event.id + "/guests"} />
       <main id="content" tabIndex={-1} className={s.frame}>
-        <Link className={s.quiet} href={base}>
-          {event.title}
-        </Link>
+        <EventNav lang={lang} role={role} event={event} current="guests" />
         <header className={s.topline}>
           <div>
             <h1 className={s.display}>{t.guests}</h1>
@@ -89,71 +89,113 @@ export default async function Guests({
             )}
           </div>
           <div className={s.actions}>
-            {editable && (
-              <>
-                <GuestForm id={event.id} lang={lang} />
-                {event.bulk_import && <GuestForm id={event.id} lang={lang} bulk />}
-              </>
-            )}
-            <a className={s.quiet} href={base + "/guests/export"}>
-              {so ? "Soo dejiso CSV" : "Download CSV"}
-            </a>
+            {editable &&
+              (allowance && !placesLeft ? (
+                <Link className={s.secondary} href={base + "/team"}>
+                  {so ? "Eeg xadkaaga" : "View your guest limit"}
+                </Link>
+              ) : (
+                <>
+                  <GuestForm
+                    id={event.id}
+                    lang={lang}
+                    remaining={allowance ? placesLeft : undefined}
+                  />
+                  {event.bulk_import && <GuestForm id={event.id} lang={lang} bulk />}
+                </>
+              ))}
           </div>
         </header>
-        {!summary.error && (
+        {event.state === "draft" && role !== "inviter" && (
+          <p className={s.muted}>
+            {so
+              ? "Daabac casuumaadda si aad u wadaagto xiriirrada."
+              : "Publish your invitation to start sharing guest links."}{" "}
+            <Link className={s.quiet} href={base + "/design"}>
+              {t.design}
+            </Link>
+          </p>
+        )}
+        {!summary.error && !removed && hasList && (
           <section
             aria-label={so ? "Jawaabaha martida" : "Guest replies"}
             className={styles.summary}
           >
-            <span>
-              {numbers.format(summary.data.coming)} {so ? "imanaya" : "coming"}
-            </span>
-            <span>
-              {numbers.format(summary.data.declined)} {so ? "diiday" : "declined"}
-            </span>
-            <span>
-              {numbers.format(summary.data.awaiting)} {so ? "jawaab sugaya" : "awaiting reply"}
-            </span>
+            {(["accepted", "declined", "pending"] as const).map((status) => {
+              const values = {
+                accepted: [summary.data.coming, so ? "imanaya" : "coming"],
+                declined: [summary.data.declined, so ? "diiday" : "declined"],
+                pending: [summary.data.awaiting, so ? "jawaab sugaya" : "awaiting reply"],
+              } as const;
+              const [count, label] = values[status];
+              return (
+                <Link
+                  key={status}
+                  aria-current={reply === status ? "page" : undefined}
+                  href={
+                    "?" +
+                    new URLSearchParams({
+                      q: term,
+                      reply: reply === status ? "" : status,
+                      sort: recentFirst ? "recent" : "name",
+                    })
+                  }
+                >
+                  {numbers.format(count)} {label}
+                </Link>
+              );
+            })}
             {summary.data.requests > 0 && (
               <span>
                 {numbers.format(summary.data.requests)}{" "}
-                {so ? "codsi dheeraad ah" : "extra-place requests"}
+                {so
+                  ? "codsi dheeraad ah"
+                  : summary.data.requests === 1
+                    ? "request for extra places"
+                    : "requests for extra places"}
               </span>
             )}
           </section>
         )}
-        <form className={styles.filters}>
-          {removed && <input type="hidden" name="view" value="removed" />}
-          <label className={s.field}>
-            {so ? "Raadi marti" : "Find a guest"}
-            <input
-              name="q"
-              type="search"
-              placeholder={so ? "Magac, xiriir ama koox" : "Name, contact or group"}
-              defaultValue={term}
-              maxLength={150}
-            />
-          </label>
-          <label className={s.field}>
-            {so ? "Jawaab" : "Reply"}
-            <select name="reply" defaultValue={reply ?? ""}>
-              <option value="">{so ? "Dhammaan" : "All replies"}</option>
-              {Object.entries(replies).map(([key, label]) => (
-                <option key={key} value={key}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className={s.field}>
-            {so ? "Kala saar" : "Sort by"}
-            <select name="sort" defaultValue={recentFirst ? "recent" : "name"}>
-              <option value="name">{so ? "Magac" : "Name"}</option>
-              <option value="recent">{so ? "Ugu dambeeyay" : "Recently added"}</option>
-            </select>
-          </label>
-          <button className={s.secondary}>{so ? "Raadi" : "Search"}</button>
-        </form>
+        {hasList && (
+          <form className={styles.filters} key={[term, reply, recentFirst].join(":")}>
+            {removed && <input type="hidden" name="view" value="removed" />}
+            <label className={s.field}>
+              {so ? "Raadi marti" : "Find a guest"}
+              <input
+                name="q"
+                type="search"
+                placeholder={so ? "Magac, xiriir ama koox" : "Name, contact or group"}
+                defaultValue={term}
+                maxLength={150}
+              />
+            </label>
+            <label className={s.field}>
+              {so ? "Jawaab" : "Reply"}
+              <select name="reply" defaultValue={reply ?? ""}>
+                <option value="">{so ? "Dhammaan" : "All replies"}</option>
+                {Object.entries(replies).map(([key, label]) => (
+                  <option key={key} value={key}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className={s.field}>
+              {so ? "Kala saar" : "Sort by"}
+              <select name="sort" defaultValue={recentFirst ? "recent" : "name"}>
+                <option value="name">{so ? "Magac" : "Name"}</option>
+                <option value="recent">{so ? "Ugu dambeeyay" : "Newest first"}</option>
+              </select>
+            </label>
+            <button className={s.secondary}>{so ? "Raadi" : "Search"}</button>
+          </form>
+        )}
+        {(term || reply || recentFirst) && (
+          <Link className={s.quiet} href={base + "/guests" + (removed ? "?view=removed" : "")}>
+            {so ? "Nadiifi" : "Clear filters"}
+          </Link>
+        )}
         <nav className={s.tabs} aria-label={so ? "Nooca liiska" : "Guest list view"}>
           <Link href={href(1, false)} aria-current={!removed ? "page" : undefined}>
             {so ? "Martida" : "Active guests"}
@@ -162,6 +204,9 @@ export default async function Guests({
             {so ? "Martida laga saaray" : "Removed guests"}
           </Link>
         </nav>
+        <a className={s.quiet} href={base + "/guests/export"}>
+          {so ? "Soo dejiso CSV" : "Download CSV"}
+        </a>
         {error ? (
           <Notice error>{t.failed}</Notice>
         ) : data?.length ? (
@@ -173,7 +218,7 @@ export default async function Guests({
                   {(guest.group_name || guest.contact) && (
                     <small>{[guest.group_name, guest.contact].filter(Boolean).join(" · ")}</small>
                   )}
-                  <dl className={styles.status}>
+                  <dl className={styles.status} data-reply={guest.reply}>
                     <div>
                       <dt>{so ? "Casuumaad" : "Invitation"}</dt>
                       <dd>
@@ -218,7 +263,12 @@ export default async function Guests({
                       />
                     )}
                     {event.state === "published" && (
-                      <ShareInvitation id={event.id} lang={lang} guest={guest.id} />
+                      <ShareInvitation
+                        id={event.id}
+                        lang={lang}
+                        guest={guest.id}
+                        name={guest.name}
+                      />
                     )}
                     <GuestForm id={event.id} lang={lang} guest={guest} />
                   </div>
@@ -241,6 +291,13 @@ export default async function Guests({
                     ? "Weli marti ma jirto."
                     : "No guests here yet."}
             </h2>
+            {!term && !reply && !removed && editable && page === 1 && (
+              <p>
+                {so
+                  ? "Ku bilow magaca martida iyo tirada dadka."
+                  : "Start with a name and the number of people on the invitation."}
+              </p>
+            )}
           </section>
         )}
         <nav className={s.actions} aria-label={so ? "Bogagga martida" : "Guest list pages"}>

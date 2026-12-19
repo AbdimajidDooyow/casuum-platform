@@ -1,3 +1,4 @@
+import { EventNav } from "@/features/events/navigation";
 import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -74,9 +75,7 @@ export default async function Billing({
     <>
       <BookHeader workspace locale={lang} switchPath={"events/" + event.id + "/billing"} />
       <main id="content" tabIndex={-1} className={s.frame + " " + styles.page}>
-        <Link className={s.quiet} href={base}>
-          {event.title}
-        </Link>
+        <EventNav lang={lang} role={role} event={event} current="billing" />
         <header className={styles.header}>
           <h1 className={s.heading}>{so ? "Xirmada munaasabadda" : "Event package"}</h1>
           <Link href={base + "/edit"} className={s.quiet}>

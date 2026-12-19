@@ -1,5 +1,6 @@
+import { InvitationStack } from "@/components/invitation-stack";
 import { notFound } from "next/navigation";
-import { BookHeader, BookCover } from "@/components/event-book";
+import { BookHeader } from "@/components/event-book";
 import { AuthForm, type AuthMode } from "@/features/auth/auth-form";
 import { isLocale } from "@/i18n/locale";
 import s from "@/components/event-book.module.css";
@@ -15,7 +16,10 @@ export default async function AuthPage({
     <>
       <BookHeader locale={lang} switchPath={"auth/" + mode} />
       <main className={s.auth} id="content" tabIndex={-1}>
-        <BookCover locale={lang} />
+        <div className={s.cover}>
+          <InvitationStack locale={lang} />
+          <span aria-hidden="true">{lang === "so" ? "Isku kaalaya!" : "See you there!"}</span>
+        </div>
         <AuthForm
           mode={mode as AuthMode}
           locale={lang}

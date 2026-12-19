@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { EventNav } from "@/features/events/navigation";
+
 import { notFound } from "next/navigation";
 import { BookHeader, Notice } from "@/components/event-book";
 import { workspace } from "@/features/events/workspace";
@@ -21,9 +22,7 @@ export default async function Team({ params }: { params: Promise<{ lang: string;
     <>
       <BookHeader workspace locale={lang} switchPath={`events/${event.id}/team`} />
       <main className={s.frame} id="content" tabIndex={-1}>
-        <Link className={s.quiet} href={`/${lang}/events/${event.id}`}>
-          {event.title}
-        </Link>
+        <EventNav lang={lang} role={role} event={event} current="team" />
         <div className={s.topline}>
           <h1 className={s.display}>{t.team}</h1>
           {role === "owner" && <InviteTeam id={event.id} lang={lang} />}
@@ -38,11 +37,11 @@ export default async function Team({ params }: { params: Promise<{ lang: string;
             <p>
               {so
                 ? "Casuum qoyskaaga inay kaa caawiyaan."
-                : "Invite someone to help with invitations or welcome guests at the door."}
+                : "Family can invite guests. Gate staff can scan passes. A co-organizer can help with both."}
             </p>
           </section>
         ) : (
-          <ul>
+          <ul className={s.roster}>
             {data.map((m) => (
               <li className={s.row} key={m.member}>
                 <div className={s.rowText}>
@@ -51,6 +50,14 @@ export default async function Team({ params }: { params: Promise<{ lang: string;
                     {roles[m.role]}
                     {!m.active && " · " + (so ? "Xiran" : "Access removed")}
                   </small>
+                  {m.role === "inviter" && m.active && m.allowance > 0 && (
+                    <progress
+                      className={s.allowance}
+                      aria-label={so ? "La isticmaalay" : "Places used"}
+                      value={m.used}
+                      max={m.allowance}
+                    />
+                  )}
                   {m.role === "inviter" && (
                     <small>
                       {m.allowance.toLocaleString(lang)} {so ? "loo qoondeeyay" : "assigned"} ·{" "}

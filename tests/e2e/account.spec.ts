@@ -51,6 +51,8 @@ test("registration, email verification, settings, sign out, recovery and account
   const oldId = (await first.json()).messages[0].ID;
   await page.getByLabel("Email address").fill(email);
   await page.getByRole("button", { name: "Send reset link" }).click();
+  // Wait for the recovery response to set the PKCE cookie before opening the email.
+  await expect(page.getByRole("status").filter({ hasText: "Check your inbox" })).toBeVisible();
   await expect
     .poll(async () => {
       const r = await request.get("http://127.0.0.1:57424/api/v1/search", {

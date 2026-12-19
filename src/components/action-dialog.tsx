@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useId, useRef, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
@@ -8,17 +8,24 @@ import s from "./event-book.module.css";
 export function ActionDialog({
   label,
   cancel,
+  prominent = false,
   children,
 }: {
   label: string;
   cancel: string;
+  prominent?: boolean;
   children: ReactNode;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   return (
     <>
-      <button type="button" className={s.quiet} onClick={() => dialog.current?.showModal()}>
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        className={prominent ? s.primary : s.quiet}
+        onClick={() => dialog.current?.showModal()}
+      >
         {label}
       </button>
       <dialog ref={dialog} aria-labelledby={titleId} className={s.dialog}>

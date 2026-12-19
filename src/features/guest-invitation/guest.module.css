@@ -1,13 +1,15 @@
-﻿.guest {
+.guest {
   max-width: 72rem;
   margin: auto;
   display: grid;
-  grid-template-columns: 1.1fr 1fr;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
   align-items: start;
   gap: clamp(2rem, 7vw, 6rem);
   padding: clamp(1rem, 6vw, 5rem);
 }
 .art {
+  letter-spacing: normal;
+  box-shadow: 0 12px 48px #2019341c;
   animation: open 0.45s ease-out both;
 }
 .reply {
@@ -21,10 +23,16 @@
   margin-block: 1rem;
 }
 .pass {
-  border-top: 1px solid var(--line);
-  margin-top: 2rem;
+  text-align: center;
+  background: var(--lavender);
+  padding: 1rem;
+  border-radius: 1.4rem;
+  margin: 1.35rem 0 2rem;
+  scroll-margin-top: 1rem;
 }
 .pass img {
+  margin: 1rem auto;
+  border-radius: 0.75rem;
   max-width: 100%;
   height: auto;
 }
@@ -62,6 +70,7 @@
     max-width: 110mm;
     margin: auto;
   }
+  .guest .jump,
   .reply form,
   .reply button,
   .reply h2:not(.pass h2) {
@@ -75,23 +84,73 @@
     print-color-adjust: exact;
   }
 }
+
 .envelope {
   display: grid;
   justify-items: center;
-  gap: 1.25rem;
   text-align: center;
-  padding: clamp(2rem, 12vw, 6rem) 1.25rem;
-  margin: clamp(1rem, 6vw, 4rem) auto;
-  width: min(calc(100% - 2rem), 36rem);
-  background: var(--leaf);
-  border: 5px double #bba974;
-  color: #fbf8f1;
-  overflow-wrap: anywhere;
+  align-content: center;
+  min-height: 100svh;
+  padding: 2rem 1.2rem;
+  background: var(--lavender);
+  gap: 2.5rem;
 }
-.envelope button {
-  background: #fbf8f1;
-  color: var(--leaf);
+.letter {
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 32rem);
+  padding: 2.4rem 1.2rem 5rem;
+  background: var(--sheet);
+  border-radius: 1.25rem;
+  box-shadow: 0 12px 48px #20193415;
 }
-.envelope button:hover {
-  background: #ebe2ce;
+.letter:after,
+.letter:before {
+  content: "";
+  position: absolute;
+  bottom: -1rem;
+  left: -0.5rem;
+  right: -0.5rem;
+  height: 5rem;
+  background: var(--primary);
+  clip-path: polygon(0 0, 100% 100%, 0 100%);
+  border-radius: 0 0 0 1.25rem;
+}
+.letter:before {
+  background: #9c86fc;
+  transform: scaleX(-1);
+}
+.letter svg {
+  margin: 0 auto 1rem;
+}
+.letter p {
+  font:
+    600 2rem/1.2 var(--font-note),
+    cursive;
+  color: var(--primary);
+  margin-bottom: 0.7rem;
+}
+.jump {
+  display: none;
+}
+.reply > button {
+  margin-top: 1rem;
+}
+.reply form {
+  margin-top: 1rem;
+}
+@media (max-width: 680px) {
+  .guest {
+    gap: 1.05rem;
+    padding-top: 0.5rem;
+  }
+  .jump {
+    display: flex;
+    align-items: center;
+    justify-self: end;
+    min-height: 44px;
+    color: var(--primary);
+    font-weight: 740;
+    gap: 0.5rem;
+  }
 }

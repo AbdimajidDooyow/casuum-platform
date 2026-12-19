@@ -1,4 +1,4 @@
-﻿.section {
+.section {
   border-bottom: 1px solid var(--line);
   padding-block: 1.5rem;
 }
@@ -35,4 +35,34 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 0.25rem;
   }
+}
+.section h2 {
+  margin-bottom: 1rem;
+}
+.section:first-of-type {
+  background: var(--lavender);
+  border: 0;
+  border-radius: 1.4rem;
+  padding: clamp(1rem, 3vw, 2rem);
+  margin-bottom: 1rem;
+}
+.section > details {
+  margin-bottom: 1rem;
+}
+.section > details > summary {
+  background: var(--sheet);
+  list-style: none;
+  cursor: pointer;
+}
+.table progress {
+  width: min(18vw, 6rem);
+  flex-shrink: 0;
+  height: 0.6rem;
+}
+.assignment form button {
+  background: var(--lavender);
+  color: var(--primary);
+}
+.assignment form button:hover:not(:disabled) {
+  color: white;
 }

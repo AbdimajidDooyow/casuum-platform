@@ -1,3 +1,4 @@
+import { EventNav } from "@/features/events/navigation";
 import { notFound, redirect } from "next/navigation";
 import { BookHeader } from "@/components/event-book";
 import { EventForm } from "@/features/events/event-form";
@@ -40,6 +41,7 @@ export default async function EditEvent({
     <>
       <BookHeader locale={lang} switchPath={"events/" + e.id + "/edit"} workspace />
       <EventForm
+        navigation={<EventNav role={role} lang={lang} event={e} current="edit" />}
         locale={lang}
         id={e.id}
         max={e.entitlement_limit}

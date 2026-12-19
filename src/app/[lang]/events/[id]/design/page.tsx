@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { EventNav } from "@/features/events/navigation";
+
 import { notFound } from "next/navigation";
 import { BookHeader } from "@/components/event-book";
 import { workspace } from "@/features/events/workspace";
@@ -37,9 +38,7 @@ export default async function DesignPage({
     <>
       <BookHeader workspace locale={lang} switchPath={`events/${event.id}/design`} />
       <main id="content" tabIndex={-1} className={s.frame}>
-        <Link className={s.quiet} href={`/${lang}/events/${event.id}`}>
-          {event.title}
-        </Link>
+        <EventNav lang={lang} role={role} event={event} current="design" />
         <h1 className={s.display}>{copy[lang].design}</h1>
         {template ? (
           <Studio

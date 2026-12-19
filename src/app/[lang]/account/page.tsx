@@ -52,7 +52,15 @@ export default async function Account({
         </Link>
         <h1 className={s.heading}>{t.account}</h1>
         {notice && (
-          <Notice error={notice !== "yes"}>{notice === "yes" ? t.updated : t.failed}</Notice>
+          <Notice error={notice !== "yes"}>
+            {notice === "active"
+              ? lang === "so"
+                ? "Marka hore kaydi munaasabadaha socda."
+                : "Archive your active events before closing your account."
+              : notice === "yes"
+                ? t.updated
+                : t.failed}
+          </Notice>
         )}
         <form action={save} className={s.form}>
           <label className={s.field}>
@@ -80,16 +88,18 @@ export default async function Account({
           <form action={signOut.bind(null, lang)}>
             <button className={s.quiet}>{t.signout}</button>
           </form>
-        </div>
-        <Link className={s.quiet} href={`/${lang}/account/help`}>
-          {lang === "en" ? "Get help" : "Caawimo"}
-        </Link>
-        {(await db.rpc("platform_access")).data && (
-          <Link className={s.quiet} href={`/${lang}/admin`}>
-            {lang === "en" ? "Administration" : "Maamulka"}
+          <Link className={s.quiet} href={`/${lang}/account/help`}>
+            {lang === "en" ? "Get help" : "Caawimo"}
           </Link>
-        )}
-        <CloseAccount locale={lang} />
+          {(await db.rpc("platform_access")).data && (
+            <Link className={s.quiet} href={`/${lang}/admin`}>
+              {lang === "en" ? "Administration" : "Maamulka"}
+            </Link>
+          )}
+        </div>
+        <div className={s.formLinks}>
+          <CloseAccount locale={lang} />
+        </div>
       </main>
     </>
   );

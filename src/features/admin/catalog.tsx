@@ -1,3 +1,4 @@
+import { Ornament } from "@/features/invitations/ornament";
 import { randomUUID } from "node:crypto";
 import { copy } from "@/i18n/locale";
 import { ActionDialog, SubmitButton } from "@/components/action-dialog";
@@ -143,11 +144,22 @@ export async function designs({ db, lang, act }: AdminView) {
       return (
         <li key={v.key} className={s.row}>
           <div className={s.rowText}>
-            <strong>{v.name}</strong>
-            <small>
-              {t.kinds[v.occasion]} ·{" "}
-              {active ? (so ? "La heli karo" : "Available") : so ? "La hakiyay" : "Paused"}
-            </small>
+            <div className={styles.template}>
+              <span
+                className={styles.swatch}
+                aria-hidden
+                style={{ background: v.paper, color: v.ink }}
+              >
+                <Ornament motif={v.motif} />
+              </span>
+              <div>
+                <strong>{v.name}</strong>
+                <small>
+                  {t.kinds[v.occasion]} ·{" "}
+                  {active ? (so ? "La heli karo" : "Available") : so ? "La hakiyay" : "Paused"}
+                </small>
+              </div>
+            </div>
           </div>
           <form action={act}>
             <input type="hidden" name="op" value="template" />

@@ -1,5 +1,6 @@
+import { EventNav } from "@/features/events/navigation";
 import { EventUpdates } from "@/features/events/event-updates";
-import Link from "next/link";
+
 import { notFound } from "next/navigation";
 import { BookHeader } from "@/components/event-book";
 import { workspace } from "@/features/events/workspace";
@@ -15,10 +16,8 @@ export default async function Entry({ params }: { params: Promise<{ lang: string
   return (
     <>
       <BookHeader workspace locale={lang} switchPath={`events/${event.id}/entry`} />
-      <main id="content" tabIndex={-1} className={s.frame}>
-        <Link className={s.quiet} href={`/${lang}/events/${event.id}`}>
-          {event.title}
-        </Link>
+      <main id="content" tabIndex={-1} className={s.formPage}>
+        <EventNav lang={lang} role={role} event={event} current="entry" />
         <h1 className={s.display}>{copy[lang].entry}</h1>
         <Gate
           lang={lang}

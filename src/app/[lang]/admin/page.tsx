@@ -1,3 +1,5 @@
+import { Disclosure } from "@/components/disclosure";
+import { ChevronDown } from "lucide-react";
 import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -83,19 +85,47 @@ export default async function Admin({
       ? "Hubi xaaladda munaasabadda."
       : "Check the event status and current package before approving.",
   };
+  const navigation = (
+    <nav key={tab} className={styles.nav} aria-label={so ? "Maamulka" : "Administration"}>
+      {Object.entries(tabs).map(([key, name]) => (
+        <Link aria-current={key === tab ? "page" : undefined} key={key} href={"?tab=" + key}>
+          {name}
+          {queue.data && (key === "support" || key === "payments") && (
+            <small
+              title={
+                key === "payments"
+                  ? so
+                    ? "Hubin sugaya"
+                    : "Needs review"
+                  : so
+                    ? "Jawaab sugaya"
+                    : "Needs a reply"
+              }
+            >
+              {Number(
+                key === "payments" ? queue.data.receipts : queue.data.requests,
+              ).toLocaleString(lang)}
+            </small>
+          )}
+        </Link>
+      ))}
+    </nav>
+  );
   return (
     <>
       <BookHeader locale={lang} switchPath={"admin" + href(page)} workspace />
       <main id="content" tabIndex={-1} className={s.frame + " " + styles.workspace}>
         <h1 className={s.heading}>{so ? "Maamulka Casuum" : "Casuum administration"}</h1>
         <div className={styles.layout}>
-          <nav className={styles.nav} aria-label={so ? "Maamulka" : "Administration"}>
-            {Object.entries(tabs).map(([key, name]) => (
-              <Link aria-current={key === tab ? "page" : undefined} key={key} href={"?tab=" + key}>
-                {name}
-              </Link>
-            ))}
-          </nav>
+          <div className={styles.sidebar}>{navigation}</div>
+          <Disclosure key={tab} className={styles.sectionPicker}>
+            <summary>
+              {so ? "Qaybta" : "Section"}
+              <strong>{tabs[tab]}</strong>
+              <ChevronDown size={18} aria-hidden />
+            </summary>
+            {navigation}
+          </Disclosure>
           <section className={styles.content} key={randomUUID()}>
             <h2 className={s.sectionTitle}>{tabs[tab]}</h2>
             {q.result && (
@@ -143,6 +173,11 @@ export default async function Admin({
                   </label>
                 )}
                 <button className={s.secondary}>{so ? "Raadi" : "Search"}</button>
+                {(term || openOnly) && (
+                  <Link className={s.quiet} href={"?tab=" + tab}>
+                    {so ? "Nadiifi" : "Clear filters"}
+                  </Link>
+                )}
               </form>
             )}
             {rows.length ? (

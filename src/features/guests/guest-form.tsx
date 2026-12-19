@@ -1,4 +1,5 @@
 "use client";
+import { PeopleCount } from "@/components/people-count";
 
 import { useRef, useState, useTransition, type FormEvent } from "react";
 import { copy, type Locale } from "@/i18n/locale";
@@ -15,14 +16,17 @@ export function GuestForm({
   lang,
   guest,
   bulk = false,
+  remaining,
 }: {
   id: string;
   lang: Locale;
   guest?: Guest;
   bulk?: boolean;
+  remaining?: number;
 }) {
   const so = lang === "so";
   const t = copy[lang];
+  const [people, setPeople] = useState<string>();
   const [csv, setCsv] = useState("");
   const [fileIssue, setFileIssue] = useState(false);
   const [status, setStatus] = useState<boolean | null>(null);
@@ -52,6 +56,7 @@ export function GuestForm({
         const saved = await manageGuests(id, lang, values);
         if (saved && !guest) {
           form.reset();
+          setPeople(undefined);
           setCsv("");
         }
         setStatus(saved);
@@ -62,7 +67,7 @@ export function GuestForm({
   }
 
   return (
-    <ActionDialog label={label} cancel={t.cancel}>
+    <ActionDialog prominent={!guest && !bulk} label={label} cancel={t.cancel}>
       <form onSubmit={submit} onChange={() => setStatus(null)} aria-busy={pending}>
         <fieldset disabled={pending} className={s.form}>
           <input type="hidden" name="operation" value={bulk ? "import" : guest ? "edit" : "add"} />
@@ -126,25 +131,38 @@ export function GuestForm({
                 {so ? "Magaca martida" : "Guest name"}
                 <input name="name" required maxLength={150} defaultValue={guest?.name} />
               </label>
-              <label className={s.field}>
-                {so ? "Tirada dadka" : "People invited"}
-                <input
-                  name="seats"
-                  required
-                  type="number"
-                  min={1}
-                  max={100000}
-                  defaultValue={guest?.permitted ?? 1}
-                />
-              </label>
-              <label className={s.field}>
-                {so ? "Xiriir (ikhtiyaari)" : "Contact (optional)"}
-                <input name="contact" maxLength={180} defaultValue={guest?.contact} />
-              </label>
-              <label className={s.field}>
-                {so ? "Koox (ikhtiyaari)" : "Group (optional)"}
-                <input name="group_name" maxLength={100} defaultValue={guest?.group_name} />
-              </label>
+              <PeopleCount
+                label={so ? "Tirada dadka" : "People invited"}
+                lang={lang}
+                name="seats"
+                max={remaining ?? 100000}
+                value={people ?? String(guest?.permitted ?? 1)}
+                onChange={(value) => {
+                  setStatus(null);
+                  setPeople(value);
+                }}
+              />
+              {remaining !== undefined && (
+                <small className={s.muted}>
+                  {so ? "Kuraasta kuu bannaan" : "Places left for you"} ·{" "}
+                  {remaining.toLocaleString(lang)}
+                </small>
+              )}
+              <details open={guest ? true : undefined}>
+                <summary className={s.quiet}>
+                  {so ? "Xiriir iyo koox" : "Contact and group"}
+                </summary>
+                <div className={s.form}>
+                  <label className={s.field}>
+                    {so ? "Xiriir (ikhtiyaari)" : "Contact (optional)"}
+                    <input name="contact" maxLength={180} defaultValue={guest?.contact} />
+                  </label>
+                  <label className={s.field}>
+                    {so ? "Koox (ikhtiyaari)" : "Group (optional)"}
+                    <input name="group_name" maxLength={100} defaultValue={guest?.group_name} />
+                  </label>
+                </div>
+              </details>
             </>
           )}
           {(!bulk || rows) && (
@@ -174,7 +192,11 @@ export function GuestForm({
       {status !== null && (
         <Notice error={!status}>
           {status
-            ? t.updated
+            ? !guest && !bulk
+              ? so
+                ? "Martida waa la kaydiyay. Ku dar qof kale ama xir."
+                : "Guest saved. Add another guest or close this window."
+              : t.updated
             : so
               ? "Hubi magaca, liiska martida iyo kuraasta bannaan."
               : "Check the guest details, duplicates and available seats."}

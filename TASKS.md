@@ -285,3 +285,11 @@ The “How it works” section now explains invitation design, personal links an
 The landing page footer closes with a decorative envelope holding the Silk Knot invitation and a full-width Casuum wordmark. The card rises into view once on scroll, with a static presentation for reduced-motion visitors. Invitations, How it works, Guest replies and FAQs each link to their section. The local Chrome suite checks all four destinations on desktop and on a 320 px screen with touch and reduced motion.
 
 The hero now reveals each headline word through a mask, then draws the existing underline. The sequence plays once on load and respects reduced motion. The headline keeps its original layout and remains readable without JavaScript.
+
+## Application experience redesign
+
+The application now uses the landing page’s Manrope type, violet palette, invitation artwork, and restrained motion. Event overviews show actions by role. The invitation studio separates the preview from editing, and guest lists put replies and the inviter’s remaining places close to the relevant actions. Admission offers large count controls alongside QR scanning and search. This work also covers sign-in, accounts, seating, reports, billing, and administration.
+
+Chrome visual reviews covered mobile, tablet, and desktop layouts from 320 to 1440 pixels. Automated accessibility checks covered English and Somali sign-in and a Somali guest invitation on a throttled connection. Physical Android and assistive technology testing remain open.
+
+The December 19 verification passed 15 unit tests, 27 database integration tests, ESLint, Prettier, strict TypeScript, and the Next.js production build. The production checkout test confirmed that the manual review form is available and simulation controls are absent.

@@ -1,3 +1,4 @@
+import { EventNav } from "@/features/events/navigation";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
@@ -127,17 +128,20 @@ export default async function Seating({
     <>
       <BookHeader workspace locale={lang} switchPath={`events/${event.id}/seating`} />
       <main id="content" tabIndex={-1} className={s.frame}>
-        <Link className={s.quiet} href={base}>
-          {event.title}
-        </Link>
+        <EventNav lang={lang} role={role} event={event} current="seating" />
         <header className={s.topline}>
           <h1 className={s.display}>{so ? "Fadhiga" : "Seating"}</h1>
-          <a
-            className={s.quiet}
-            href={base + "/seating/export?" + new URLSearchParams({ q: term })}
-          >
-            {so ? "Soo dejiso CSV" : "Download seating list"}
-          </a>
+          <div className={s.actions}>
+            <a className={s.quiet} href="#assignments">
+              {so ? "Booska martida" : "Assign guests"} ↓
+            </a>
+            <a
+              className={s.quiet}
+              href={base + "/seating/export?" + new URLSearchParams({ q: term })}
+            >
+              {so ? "Soo dejiso CSV" : "Download seating list"}
+            </a>
+          </div>
         </header>
         {q.saved && <Notice error={q.saved !== "yes"}>{notice}</Notice>}
         {tables.error || guests.error ? (
@@ -147,7 +151,7 @@ export default async function Seating({
             <section className={styles.section}>
               <h2 className={s.sectionTitle}>{so ? "Miisaska" : "Tables"}</h2>
               <details>
-                <summary className={s.quiet}>{so ? "Ku dar miis" : "Add a table"}</summary>
+                <summary className={s.secondary}>{so ? "Ku dar miis" : "Add a table"}</summary>
                 <form className={styles.fields} action={save}>
                   <input type="hidden" name="op" value="create" />
                   {fields()}
@@ -175,6 +179,11 @@ export default async function Seating({
                   <li className={styles.table} key={table.id}>
                     <details>
                       <summary className={s.quiet}>
+                        <progress
+                          value={table.assigned}
+                          max={table.seats}
+                          aria-label={table.name}
+                        />
                         {table.name}
                         {table.section && " · " + table.section} · {table.assigned}/{table.seats}{" "}
                         {so ? "kuraas" : "seats assigned"}
@@ -199,7 +208,7 @@ export default async function Seating({
                 ))}
               </ul>
             </section>
-            <section className={styles.section}>
+            <section id="assignments" className={styles.section}>
               <h2 className={s.sectionTitle}>{so ? "Booska martida" : "Guest assignments"}</h2>
               <form className={styles.fields}>
                 <input name="tables" type="hidden" value={tableTerm} />

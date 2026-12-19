@@ -3,7 +3,6 @@
   overflow-wrap: anywhere;
 }
 .header {
-  border-bottom: 2px solid var(--leaf);
   padding: 0.75rem 0 1.6rem;
   display: flex;
   flex-wrap: wrap;
@@ -19,13 +18,14 @@
 }
 .current {
   align-self: start;
-  border-left: 3px solid var(--leaf);
-  padding-left: 1.2rem;
+  padding: 1.5rem;
+  border-radius: 1.35rem;
+  background: var(--lavender);
 }
 .current h2 {
-  font:
-    600 2.2rem/1.1 var(--font-editorial),
-    serif;
+  font-size: 2rem;
+  font-weight: 770;
+  letter-spacing: -0.045em;
   margin-bottom: 0.65rem;
 }
 .current small,
@@ -54,12 +54,13 @@
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 0.8rem;
-  border: 1px solid var(--line);
+  border: 1px solid #b3aebf;
+  border-radius: 1rem;
   padding: 1rem;
   cursor: pointer;
 }
 .offer:has(:checked) {
-  background: #eef1e8;
+  background: #f7f5ff;
   border-color: var(--leaf);
 }
 .offer input {
@@ -79,6 +80,7 @@
   gap: 0.8rem;
 }
 .controls h3 {
+  font-size: 1.15rem;
   font-weight: 650;
 }
 .controls p {

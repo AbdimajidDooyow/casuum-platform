@@ -92,10 +92,14 @@ test("a family inviter shares a private link and the guest replies without an ac
   expect((await owner.storage.from("invitation-assets").list(id)).error).toBeNull();
   // Use the normal studio photo upload, then publish the saved draft.
   await page.goto(base + "/design");
+  // Confirm the editor has hydrated before setting the file input.
+  const desktopPreview = page.getByRole("button", { name: "Desktop", exact: true });
+  await desktopPreview.click();
+  await expect(desktopPreview).toHaveAttribute("aria-pressed", "true");
   await page
     .getByLabel("Photo (up to 900 KB)")
     .setInputFiles({ name: "invite.webp", mimeType: "image/webp", buffer: photo });
-  await expect(page.getByRole("button", { name: "Remove photo" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Remove photo" })).toBeVisible({ timeout: 15000 });
   await page.getByRole("button", { name: "Publish invitation" }).click();
   await expect(page.getByRole("status").filter({ hasText: "published" })).toBeVisible();
 
@@ -206,4 +210,64 @@ test("a family inviter shares a private link and the guest replies without an ac
   expect(added.data?.[0]?.invitation_status).toBe("revoked");
   await guest.close();
   await family.close();
+});
+
+test("co-organizers can publish, invite and view the report through event tools, without owner controls", async ({
+  page,
+  browser,
+}) => {
+  test.setTimeout(120000);
+  const owner = await session(page.context(), "owner");
+  const event = await owner.rpc("create_event", {
+    event_title: "Team dinner " + randomUUID().slice(0, 8),
+    kind: "dinner",
+    starts: "2028-06-15T15:00:00Z",
+    guest_limit: 12,
+    language_code: "en",
+  });
+  expect(event.error).toBeNull();
+  const id = String(event.data);
+  const invitation = await owner.rpc("create_team_invite", {
+    e: id,
+    address: accounts.find((a) => a.role === "other")!.email,
+    role_key: "co_organizer",
+    seats: 0,
+  });
+  expect(invitation.error).toBeNull();
+  const member = await browser.newPage({
+    viewport: { width: 768, height: 960 },
+    reducedMotion: "reduce",
+  });
+  member.setDefaultTimeout(15000);
+  try {
+    const client = await session(member.context(), "other");
+    expect((await client.rpc("join_team", { token: invitation.data })).error).toBeNull();
+    const base = "http://127.0.0.1:3000/en/events/" + id;
+    await member.goto(base);
+    await expect(member.getByRole("link", { name: /Event package|Event details/ })).toHaveCount(0);
+    await member.getByRole("link", { name: "Invitation", exact: true }).click();
+    await member.getByText("Lettering, color and venue").click();
+    await member.getByRole("combobox", { name: "Lettering" }).selectOption("classic");
+    await member.getByRole("button", { name: "Publish invitation" }).click();
+    await member.getByRole("link", { name: "Guest list", exact: true }).click();
+    await member.getByRole("button", { name: "Add guest" }).click();
+    await member.getByLabel("Guest name").fill("Nimco");
+    await member.getByText("Contact and group").click();
+    await member.getByLabel("Group (optional)", { exact: true }).fill("Family");
+    await member.getByRole("button", { name: "Save changes" }).click();
+    await expect(member.getByRole("dialog").getByRole("status")).toContainText("saved");
+    await member.keyboard.press("Escape");
+    await member.getByRole("link", { name: /awaiting reply/ }).click();
+    await expect(member.getByText("Nimco", { exact: true })).toBeVisible();
+    await member.getByText("Event tools", { exact: true }).click();
+    await expect(member.getByRole("link", { name: /Event package|Event details/ })).toHaveCount(0);
+    await member.getByRole("link", { name: "Event report", exact: true }).click();
+    await expect(member.locator("dl div").filter({ hasText: "Invited" }).locator("dd")).toHaveText(
+      "1",
+    );
+    await member.goto(base + "/billing");
+    await expect(member.getByText(/This page could not be found/)).toBeVisible();
+  } finally {
+    await member.close();
+  }
 });

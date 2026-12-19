@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { EventNav } from "@/features/events/navigation";
+
 import { BookHeader } from "@/components/event-book";
 import { EventUpdates } from "@/features/events/event-updates";
 import { getReport, metricNames, reportDays, reportText } from "@/features/reports/report";
@@ -10,7 +11,7 @@ export default async function Report({
   params: Promise<{ lang: string; id: string }>;
 }) {
   const p = await params,
-    { stats, details, event, lang } = await getReport(p.lang, p.id);
+    { stats, details, event, lang, role } = await getReport(p.lang, p.id);
   const base = `/${lang}/events/${event.id}`,
     name = metricNames[lang],
     t = reportText[lang];
@@ -21,9 +22,7 @@ export default async function Report({
     <>
       <BookHeader workspace locale={lang} switchPath={`events/${event.id}/report`} />
       <main id="content" tabIndex={-1} className={s.frame}>
-        <Link className={s.quiet} href={base}>
-          {event.title}
-        </Link>
+        <EventNav lang={lang} role={role} event={event} current="report" />
         <header className={s.topline}>
           <h1 className={s.display}>{t.title}</h1>
           <a className={s.quiet} href={base + "/report/export"}>
@@ -38,31 +37,38 @@ export default async function Report({
             </div>
           ))}
         </dl>
-        <p className={s.intro}>{t.scope}</p>
+        <details>
+          <summary className={s.quiet}>
+            {lang === "so" ? "Sida loo tiriyo" : "How counts work"}
+          </summary>
+          <p className={s.intro}>{t.scope}</p>
+        </details>
         <section className={s.empty}>
           <h2 className={s.sectionTitle}>{t.byInviter}</h2>
           {details.inviters.length ? (
-            <table className={s.dataTable}>
-              <thead>
-                <tr>
-                  {[t.inviter, name.invited, name.confirmed, name.admitted].map((label) => (
-                    <th scope="col" key={label}>
-                      {label}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {details.inviters.map((row) => (
-                  <tr key={row.inviter_id || "organizers"}>
-                    <th scope="row">{row.name || t.organizer}</th>
-                    <td>{number.format(row.invited)}</td>
-                    <td>{number.format(row.confirmed)}</td>
-                    <td>{number.format(row.admitted)}</td>
+            <div style={{ overflowX: "auto" }} role="region" tabIndex={0} aria-label={t.byInviter}>
+              <table className={s.dataTable}>
+                <thead>
+                  <tr>
+                    {[t.inviter, name.invited, name.confirmed, name.admitted].map((label) => (
+                      <th scope="col" key={label}>
+                        {label}
+                      </th>
+                    ))}
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {details.inviters.map((row) => (
+                    <tr key={row.inviter_id || "organizers"}>
+                      <th scope="row">{row.name || t.organizer}</th>
+                      <td>{number.format(row.invited)}</td>
+                      <td>{number.format(row.confirmed)}</td>
+                      <td>{number.format(row.admitted)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           ) : (
             <p>{t.noGuests}</p>
           )}

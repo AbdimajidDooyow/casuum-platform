@@ -1,6 +1,8 @@
+import { Disclosure } from "./disclosure";
 import Link from "next/link";
-import { BookOpen, Languages } from "lucide-react";
+import { CircleUserRound, Globe2, CircleCheck, CircleAlert } from "lucide-react";
 import { copy, type Locale } from "@/i18n/locale";
+import { BrandMark } from "@/features/landing/brand-mark";
 import s from "./event-book.module.css";
 
 export function BookHeader({
@@ -20,20 +22,23 @@ export function BookHeader({
       </a>
       <header className={s.mast}>
         <Link className={s.brand} href={workspace ? `/${locale}/events` : "/"} aria-label="Casuum">
-          <BookOpen aria-hidden="true" strokeWidth={1.3} />
-          <span>
-            casuum<i>.</i>
-          </span>
+          <BrandMark />
+          Casuum
         </Link>
         <nav className={s.nav} aria-label={t.workspace}>
-          {workspace && <Link href={`/${locale}/account`}>{t.account}</Link>}
-          <details className={s.language}>
+          {workspace && (
+            <Link href={`/${locale}/account`} aria-label={t.account} className={s.account}>
+              <CircleUserRound size={22} />
+              <span>{t.account}</span>
+            </Link>
+          )}
+          <Disclosure className={s.language}>
             <summary
               aria-label={
                 locale === "en" ? "English, switch language" : "Af Soomaali, beddel luqadda"
               }
             >
-              <Languages size={16} aria-hidden="true" />
+              <Globe2 size={16} aria-hidden="true" />
               {locale === "en" ? "English" : "Af Soomaali"}
             </summary>
             <nav aria-label={locale === "en" ? "Choose language" : "Dooro luqad"}>
@@ -49,26 +54,10 @@ export function BookHeader({
                 </Link>
               ))}
             </nav>
-          </details>
+          </Disclosure>
         </nav>
       </header>
     </>
-  );
-}
-export function BookCover({ locale }: { locale: Locale }) {
-  return (
-    <div className={s.cover} aria-hidden="true">
-      <svg viewBox="0 0 200 280" fill="none" stroke="currentColor" strokeWidth=".8">
-        {[0, 1, 2, 3, 4].map((i) => (
-          <path
-            key={i}
-            d={`M${20 + i * 7} 243V92 Q${20 + i * 7} ${35 + i * 4} 100 ${14 + i * 5} Q${180 - i * 7} ${35 + i * 4} ${180 - i * 7} 92V243 Q100 ${285 - i * 5} ${20 + i * 7} 243Z`}
-          />
-        ))}
-        <path d="M91 78l9-14 9 14-9 14zM93 213l7-11 7 11-7 11z" />
-      </svg>
-      <span className={s.coverTitle}>{copy[locale].workspace}</span>
-    </div>
   );
 }
 export function Notice({
@@ -80,7 +69,8 @@ export function Notice({
 }) {
   return (
     <p role={error ? "alert" : "status"} className={s.notice + (error ? " " + s.error : "")}>
-      {children}
+      {error ? <CircleAlert size={20} aria-hidden /> : <CircleCheck size={20} aria-hidden />}
+      <span>{children}</span>
     </p>
   );
 }

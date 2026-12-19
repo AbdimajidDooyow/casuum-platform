@@ -1,9 +1,9 @@
-﻿.gate {
+.gate {
   width: min(100%, 39rem);
   margin: 0 auto;
-  padding-block: 1.5rem;
+  padding-block: 0.65rem;
   display: grid;
-  gap: 1.4rem;
+  gap: 1rem;
 }
 .gate form,
 .gate section {
@@ -25,10 +25,12 @@
   width: 100%;
   max-height: 18rem;
   object-fit: contain;
-  background: var(--leaf);
+  background: var(--plum);
+  border-radius: 1.25rem;
 }
 .result {
-  border: 1px solid var(--line);
+  background: var(--lavender);
+  border-radius: 1.4rem;
   padding: clamp(1rem, 4vw, 1.6rem);
 }
 .match {
@@ -41,4 +43,40 @@
   flex-wrap: wrap;
   gap: 0.5rem 1.5rem;
   color: var(--leaf-mid);
+}
+.summary {
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.94rem;
+  font-weight: 690;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px dashed #cec8e2;
+}
+.summary span:first-child {
+  color: #116148;
+}
+.scan button {
+  min-height: 4rem;
+  font-size: 1.1rem;
+  border-radius: 1.1rem;
+}
+.scan button svg {
+  width: 1.45rem;
+}
+.result > button:last-child {
+  margin-top: 0.7rem;
+}
+.match {
+  justify-content: space-between;
+  min-height: 60px;
+  font-size: 1.05rem;
+  font-weight: 720;
+}
+.match:after {
+  content: "→";
+  color: var(--primary);
+  font-size: 1.4rem;
+}
+.gate > p {
+  margin: 0;
 }

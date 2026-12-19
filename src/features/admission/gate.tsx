@@ -1,6 +1,8 @@
-﻿"use client";
+"use client";
+import { PeopleCount } from "@/components/people-count";
 
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+import { ScanLine, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
 import { copy, type Locale } from "@/i18n/locale";
@@ -220,6 +222,7 @@ export function Gate({
               setNote(null);
             }}
           >
+            {!camera && <ScanLine aria-hidden />}
             {camera ? t.cancel : so ? "Akhri koodhka" : "Scan entry pass"}
           </button>
           {camera && (
@@ -241,15 +244,29 @@ export function Gate({
           )}
         </section>
       )}
-      <form className={s.form} action={search}>
-        <fieldset disabled={locked || offline} className={s.form}>
-          <label className={s.field}>
-            {so ? "Raadi magaca martida" : "Find guest by name"}
-            <input ref={searchField} name="q" required minLength={2} maxLength={150} />
-          </label>
-          <button className={s.secondary}>{so ? "Raadi" : "Search guests"}</button>
-        </fieldset>
-      </form>
+      {!uncertain && !selected && (
+        <form className={s.form} action={search}>
+          <fieldset disabled={locked || offline} className={s.form}>
+            <label className={s.field}>
+              {so ? "Raadi magaca martida" : "Find guest by name"}
+              <input
+                type="search"
+                enterKeyHint="search"
+                autoComplete="off"
+                ref={searchField}
+                name="q"
+                required
+                minLength={2}
+                maxLength={150}
+              />
+            </label>
+            <button className={s.secondary} aria-busy={searching}>
+              <Search aria-hidden />
+              {so ? "Raadi" : "Search guests"}
+            </button>
+          </fieldset>
+        </form>
+      )}
       {matches &&
         (matches.length ? (
           <ul>
@@ -274,7 +291,7 @@ export function Gate({
           <p>{so ? "Marti lama helin." : "No matching guests with a confirmed reply."}</p>
         ))}
       {selected && !uncertain && (
-        <section className={styles.result} key={selected.guest.guest_id}>
+        <section className={styles.result} key={selected.guest.guest_id} aria-live="polite">
           <h2 className={s.sectionTitle}>{selected.guest.guest_name}</h2>
           <p>
             {selected.guest.already_in} / {selected.guest.expected}{" "}
@@ -292,17 +309,12 @@ export function Gate({
           {open && places > 0 && (
             <form className={s.form} action={(form) => confirm(form)}>
               <fieldset disabled={pending || offline} className={s.form}>
-                <label className={s.field}>
-                  {so ? "Tirada dadka hadda jooga" : "People arriving now"}
-                  <input
-                    type="number"
-                    name="count"
-                    min={1}
-                    max={places}
-                    defaultValue={1}
-                    required
-                  />
-                </label>
+                <PeopleCount
+                  label={so ? "Tirada dadka hadda jooga" : "People arriving now"}
+                  lang={lang}
+                  name="count"
+                  max={places}
+                />
                 <SubmitButton>{so ? "Xaqiiji gelitaanka" : "Confirm admission"}</SubmitButton>
               </fieldset>
             </form>
@@ -318,6 +330,7 @@ export function Gate({
                     {so ? "Tirada la celinayo" : "People to subtract"}
                     <input
                       type="number"
+                      inputMode="numeric"
                       name="count"
                       min={1}
                       max={selected.guest.already_in}

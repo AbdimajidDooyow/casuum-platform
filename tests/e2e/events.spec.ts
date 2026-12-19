@@ -103,7 +103,10 @@ test("organizer creates, edits and archives an event", async ({ page, browser },
   await guestPage.getByRole("button", { name: "Open invitation" }).click();
   await guestPage.getByLabel("How many will attend?").fill("2");
   await guestPage.getByRole("button", { name: "Save reply" }).click();
-  await expect(guestPage.getByAltText("Entry QR code")).toBeVisible();
+  await expect(guestPage.getByRole("status").filter({ hasText: "Confirmed · 2" })).toBeVisible({
+    timeout: 15000,
+  });
+  await expect(guestPage.getByAltText("Entry QR code")).toBeVisible({ timeout: 15000 });
   await guestPage.close();
   await page.keyboard.press("Escape");
   const exportResult = await page.request.get(page.url() + "/export");

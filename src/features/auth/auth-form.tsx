@@ -1,6 +1,6 @@
 "use client";
-import { useActionState } from "react";
-import { ArrowRight } from "lucide-react";
+import { useActionState, useState } from "react";
+import { ArrowRight, Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
 import { copy, type Locale } from "@/i18n/locale";
 import { authenticate } from "./actions";
@@ -16,6 +16,9 @@ export function AuthForm({
   mode: AuthMode;
   localInbox?: boolean;
 }) {
+  const [visible, setVisible] = useState(false);
+  const [email, setEmail] = useState("");
+  const [name, setName] = useState("");
   const t = copy[locale];
   const [message, action, pending] = useActionState(authenticate.bind(null, locale, mode), "");
   const titles = { login: t.login, register: t.register, recover: t.recovery, reset: t.reset };
@@ -40,13 +43,22 @@ export function AuthForm({
         {mode === "register" && (
           <label className={s.field}>
             {t.name}
-            <input required autoComplete="name" name="name" maxLength={120} />
+            <input
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              autoComplete="name"
+              name="name"
+              maxLength={120}
+            />
           </label>
         )}
         {mode !== "reset" && (
           <label className={s.field}>
             {t.email}
             <input
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               type="email"
               required
               autoComplete="email"
@@ -68,15 +80,26 @@ export function AuthForm({
                 </Link>
               )}
             </div>
-            <input
-              id="account-password"
-              type="password"
-              name="password"
-              required
-              autoComplete={mode === "login" ? "current-password" : "new-password"}
-              minLength={mode === "login" ? 1 : 10}
-              maxLength={256}
-            />
+            <div className={s.password}>
+              <input
+                id="account-password"
+                type={visible ? "text" : "password"}
+                name="password"
+                required
+                autoComplete={mode === "login" ? "current-password" : "new-password"}
+                minLength={mode === "login" ? 1 : 10}
+                maxLength={256}
+              />
+              <button
+                type="button"
+                aria-label={locale === "so" ? "Muuji erayga sirta ah" : "Show password"}
+                aria-pressed={visible}
+                onClick={() => setVisible(!visible)}
+              >
+                {visible ? <EyeOff size={19} /> : <Eye size={19} />}
+              </button>
+            </div>
+            {mode === "register" && <small className={s.muted}>{t.resetIntro}</small>}
           </div>
         )}
         {message in feedback && (

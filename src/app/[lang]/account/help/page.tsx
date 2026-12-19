@@ -54,10 +54,15 @@ export default async function Help({
             {!error && notice === "yes" ? t.updated : t.failed}
           </Notice>
         )}
+        {!!data?.length && (
+          <h2 className={s.sectionTitle} style={{ marginTop: "2rem" }}>
+            {so ? "Codsiyadaada" : "Your requests"}
+          </h2>
+        )}
         <ul>
           {data?.map((r) => (
             <li key={r.id} className={s.empty}>
-              <p>{r.message}</p>
+              <strong>{r.message}</strong>
               <p>{r.response || (so ? "Jawaab sugaya" : "Awaiting a reply")}</p>
             </li>
           ))}

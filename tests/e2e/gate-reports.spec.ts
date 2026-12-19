@@ -1,4 +1,4 @@
-﻿import { test, expect, type BrowserContext } from "@playwright/test";
+import { test, expect, type BrowserContext } from "@playwright/test";
 import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import { parseEnv } from "node:util";
@@ -195,7 +195,9 @@ test("a gate operator scans a real QR image, retries a lost confirmation, and se
 
   await gate.getByRole("button", { name: "Scan entry pass" }).click();
   await expect(gate.getByText("2 remaining", { exact: true })).toBeVisible();
-  await gate.getByLabel("People arriving now").fill("2");
+  await gate.getByRole("button", { name: "Add one person" }).click();
+  await expect(gate.getByLabel("People arriving now")).toHaveValue("2");
+  await expect(gate.getByRole("button", { name: "Add one person" })).toBeDisabled();
   await confirm.click();
   await expect(gate.getByText("3 welcomed", { exact: true })).toBeVisible();
   await gate.getByRole("button", { name: "Scan entry pass" }).click();

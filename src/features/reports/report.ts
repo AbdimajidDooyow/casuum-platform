@@ -1,4 +1,4 @@
-﻿import { z } from "zod";
+import { z } from "zod";
 import { workspace } from "@/features/events/workspace";
 import { notFound } from "next/navigation";
 
@@ -46,7 +46,7 @@ export async function getReport(langParam: string, id: string) {
   if (!["owner", "co_organizer"].includes(role)) notFound();
   const { data, error } = await db.rpc("event_report_snapshot", { e: id });
   if (error) throw Error("Report unavailable");
-  return { ...report.parse(data), event, lang };
+  return { ...report.parse(data), event, lang, role };
 }
 
 export const metricNames = {

@@ -1,3 +1,4 @@
+import { EventNav } from "@/features/events/navigation";
 import { EventUpdates } from "@/features/events/event-updates";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -60,9 +61,7 @@ export default async function Activity({
     <>
       <BookHeader workspace locale={lang} switchPath={`events/${event.id}/activity`} />
       <main id="content" tabIndex={-1} className={s.formPage}>
-        <Link className={s.quiet} href={`/${lang}/events/${event.id}`}>
-          {event.title}
-        </Link>
+        <EventNav lang={lang} role={role} event={event} current="activity" />
         <h1 className={s.heading}>{so ? "Wararka munaasabadda" : "Event activity"}</h1>
         {error ? (
           <Notice error>{t.failed}</Notice>

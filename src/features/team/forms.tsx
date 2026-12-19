@@ -13,7 +13,14 @@ export function JoinTeam({ lang }: { lang: Locale }) {
       <form action={action} className={s.form}>
         <label className={s.field}>
           {so ? "Koodhka martiqaadka" : "Invitation code"}
-          <input required name="code" autoCapitalize="none" autoComplete="off" maxLength={64} />
+          <input
+            required
+            name="code"
+            spellCheck={false}
+            autoCapitalize="none"
+            autoComplete="off"
+            maxLength={64}
+          />
         </label>
         <SubmitButton>{so ? "Ku biir" : "Join team"}</SubmitButton>
       </form>
@@ -38,41 +45,56 @@ export function InviteTeam({ id, lang }: { id: string; lang: Locale }) {
     [error, setError] = useState(false),
     [copied, setCopied] = useState(false);
   return (
-    <ActionDialog label={so ? "Casuum qof" : "Invite someone"} cancel={copy[lang].cancel}>
-      <form
-        className={s.form}
-        action={async (f) => {
-          try {
-            const value = await inviteTeam(id, f);
-            setCode(value || "");
-            setCopied(false);
-            setError(!value);
-          } catch {
-            setCode("");
-            setError(true);
-          }
-        }}
-      >
-        <label className={s.field}>
-          {copy[lang].email}
-          <input type="email" required name="email" />
-        </label>
-        <label className={s.field}>
-          {so ? "Doorka" : "Role"}
-          <select name="role" value={role} onChange={(e) => setRole(e.target.value)}>
-            <option value="inviter">{so ? "Casume" : "Family inviter"}</option>
-            <option value="co_organizer">{so ? "Qabanqaabiye" : "Co-organizer"}</option>
-            <option value="gate">{so ? "Shaqaalaha albaabka" : "Gate staff"}</option>
-          </select>
-        </label>
-        {role === "inviter" && (
+    <ActionDialog prominent label={so ? "Casuum qof" : "Invite someone"} cancel={copy[lang].cancel}>
+      {!code && (
+        <form
+          className={s.form}
+          action={async (f) => {
+            try {
+              const value = await inviteTeam(id, f);
+              setCode(value || "");
+              setCopied(false);
+              setError(!value);
+            } catch {
+              setCode("");
+              setError(true);
+            }
+          }}
+        >
           <label className={s.field}>
-            {copy[lang].capacity}
-            <input type="number" required name="seats" min="0" defaultValue="1" />
+            {copy[lang].email}
+            <input type="email" required name="email" />
           </label>
-        )}
-        <SubmitButton>{so ? "Samee koodh" : "Create invitation code"}</SubmitButton>
-      </form>
+          <label className={s.field}>
+            {so ? "Doorka" : "Role"}
+            <select name="role" value={role} onChange={(e) => setRole(e.target.value)}>
+              <option value="inviter">{so ? "Casume" : "Family inviter"}</option>
+              <option value="co_organizer">{so ? "Qabanqaabiye" : "Co-organizer"}</option>
+              <option value="gate">{so ? "Shaqaalaha albaabka" : "Gate staff"}</option>
+            </select>
+          </label>
+          <p className={s.muted} aria-live="polite">
+            {role === "inviter"
+              ? so
+                ? "Waxay casuumi karaan martidooda ilaa xadka aad u dejiso."
+                : "They can invite their own guests up to the limit you set."
+              : role === "gate"
+                ? so
+                  ? "Waxay hubin karaan kaararka oo soo dhoweyn karaan martida."
+                  : "They can scan passes, find guests and check them in."
+                : so
+                  ? "Waxay maamuli karaan casuumaadda, martida iyo gelitaanka."
+                  : "They can edit the invitation, manage guests and check people in."}
+          </p>
+          {role === "inviter" && (
+            <label className={s.field}>
+              {copy[lang].capacity}
+              <input type="number" required name="seats" min="0" defaultValue="1" />
+            </label>
+          )}
+          <SubmitButton>{so ? "Samee koodh" : "Create invitation code"}</SubmitButton>
+        </form>
+      )}
       {code && (
         <>
           <p className={s.intro}>
@@ -82,13 +104,14 @@ export function InviteTeam({ id, lang }: { id: string; lang: Locale }) {
           </p>
           <input
             className={s.input}
+            style={{ marginBottom: ".9rem" }}
             aria-label={so ? "Koodh" : "Invitation code"}
             readOnly
             value={code}
             onFocus={(e) => e.target.select()}
           />
           <button
-            className={s.quiet}
+            className={s.primary}
             type="button"
             onClick={async () => {
               try {
@@ -101,6 +124,17 @@ export function InviteTeam({ id, lang }: { id: string; lang: Locale }) {
             }}
           >
             {so ? "Koobi garee" : "Copy code"}
+          </button>
+          <button
+            className={s.quiet}
+            type="button"
+            onClick={() => {
+              setCode("");
+              setError(false);
+              setCopied(false);
+            }}
+          >
+            {so ? "Casuum qof kale" : "Invite another person"}
           </button>
           {copied && <Notice>{so ? "La guuriyay" : "Code copied."}</Notice>}
         </>
