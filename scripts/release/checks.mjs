@@ -48,9 +48,14 @@ export function releaseTarget(env, head) {
   );
 }
 
-export function deploymentAction(deployments) {
+export function deploymentAction(deployments, productionId, domains = [], origin) {
   const ready = deployments.find((item) => item.readyState === "READY");
-  if (ready) return { action: ready.aliasAssigned ? "verify" : "promote", id: ready.uid };
+  if (ready) {
+    // A staged build can have aliasAssigned set even with zero project domains.
+    const live =
+      ready.uid === productionId && domains.some(({ alias }) => "https://" + alias === origin);
+    return { action: live ? "verify" : "promote", id: ready.uid };
+  }
   requireCheck(
     deployments.every((item) => ["ERROR", "CANCELED"].includes(item.readyState)),
     "Another deployment is in progress",

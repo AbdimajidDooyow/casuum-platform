@@ -36,7 +36,13 @@ async function deployment() {
     deployments.every((item) => item.projectId === project && item.meta?.casuumRevision === sha),
     "Unexpected deployment metadata",
   );
-  return deploymentAction(deployments);
+  const productionId = site.targets?.production?.id;
+  const current = deployments.find((item) => item.readyState === "READY");
+  const domains =
+    current && current.uid === productionId
+      ? (await api("v2/deployments/" + current.uid + "/aliases?teamId=" + team)).aliases
+      : [];
+  return deploymentAction(deployments, productionId, domains, env.APP_ORIGIN);
 }
 function vercel(...args) {
   // Do not forward GitHub credentials, print the CLI's build output, or put tokens in argv.

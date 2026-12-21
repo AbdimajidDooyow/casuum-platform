@@ -42,7 +42,12 @@ test("reruns reuse ready revisions and reject concurrent builds", () => {
   assert.equal(deploymentAction([{ readyState: "ERROR" }]).action, "build");
   assert.throws(() => deploymentAction([{ readyState: "BUILDING" }]));
   assert.equal(deploymentAction([ready]).action, "promote");
-  assert.equal(deploymentAction([{ ...ready, aliasAssigned: 123 }]).action, "verify");
+  const staged = { ...ready, aliasAssigned: 123 };
+  const origin = "https://casuum.vercel.app";
+  const domains = [{ alias: "casuum.vercel.app" }];
+  assert.equal(deploymentAction([staged], ready.uid, [], origin).action, "promote");
+  assert.equal(deploymentAction([staged], "dpl_old", domains, origin).action, "promote");
+  assert.equal(deploymentAction([staged], ready.uid, domains, origin).action, "verify");
 });
 
 test("verify the actual upload keeps runtime code and excludes infrastructure", () => {
