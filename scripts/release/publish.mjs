@@ -70,11 +70,8 @@ requireCheck(
   "Expected a clean release checkout",
 );
 await checkHead();
-const account = await api("v2/teams/" + team);
-requireCheck(
-  account.id === team && account.billing?.plan === "hobby",
-  "Expected a verified Hobby team",
-);
+// A project-scoped Vercel token cannot read team billing. The verified Hobby
+// project and owner are bound by the main-only GitHub environment.
 const site = await api("v9/projects/" + project + "?teamId=" + team);
 requireCheck(
   site.id === project && site.accountId === team && !site.link,

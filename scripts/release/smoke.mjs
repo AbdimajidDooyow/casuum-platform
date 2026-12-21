@@ -26,6 +26,19 @@ export async function smoke(origin, revision) {
     const login = "/" + locale + "/auth/login";
     const auth = await request(login, 200);
     requireCheck((await auth.text()).includes('type="password"'), "Sign in form unavailable");
+    if (revision) {
+      const registration = await request("/" + locale + "/auth/register", 200);
+      requireCheck(
+        (await registration.text()).includes('type="email"'),
+        "Registration unavailable",
+      );
+      const callback = await request("/auth/confirm?lang=" + locale, 307);
+      requireCheck(
+        callback.headers.get("location") === origin + "/" + locale + "/auth/recover" &&
+          callback.headers.get("referrer-policy") === "no-referrer",
+        "Incorrect production account recovery origin",
+      );
+    }
     const redirect = await request("/" + locale + "/events", 307);
     requireCheck(
       new URL(redirect.headers.get("location"), origin).href === origin + login &&

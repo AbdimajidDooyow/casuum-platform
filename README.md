@@ -4,7 +4,7 @@ Casuum is a digital invitation and event management platform with a Next.js app 
 
 ## Setup
 
-Use Node.js 22.13 or newer and the pnpm version pinned in `package.json`. If pnpm is unavailable, run `npx --yes pnpm@12.28.0 --version` to check the pinned CLI, then use `npx --yes pnpm@12.28.0` in place of `pnpm` below.
+Use Node.js 24 (also compatible with 22.13+) and the pnpm version pinned in `package.json`. If pnpm is unavailable, run `npx --yes pnpm@12.28.0 --version` to check the pinned CLI, then use `npx --yes pnpm@12.28.0` in place of `pnpm` below.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -13,6 +13,10 @@ pnpm dev
 ```
 
 Start Docker Desktop before running `pnpm db:up`. For an existing running stack, apply new migrations with `pnpm db:migrate`. Open [localhost:3000](http://localhost:3000).
+
+## Hosted personal preview
+
+[Delivery and maintenance](docs/deployment.md) covers the Vercel Hobby project, separate Supabase Free database, GitHub environment, required checks, migration review, release and smoke tests. See [Recovery](docs/backup-and-recovery.md) before changing live data. Production checkout is disabled. Organizer email is limited to Supabase organization members. Guests need no account.
 
 ## Billing and administration
 

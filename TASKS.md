@@ -249,16 +249,18 @@ Verification on 16 December 2026 passed 15 unit tests, 27 Supabase integration t
 
 ## Phase 19 — Deployment Readiness
 
-- [ ] Prepare production environment configuration.
-- [ ] Document hosted Supabase setup and migration procedures.
-- [ ] Document production authentication and storage configuration.
+On 21 December 2026 the owner approved a personal, non-commercial public preview and automatic releases from verified main. Paid infrastructure remains out of scope. The [deployment guide](docs/deployment.md) covers the dedicated Supabase Free organization, Vercel Hobby project and GitHub production environment. The first branch run passed all checks, including 31 browser scenarios, and skipped publishing. Hosted checks verified 23 migrations, RLS, private assets, disabled checkout and no seeded records. The [recovery guide](docs/backup-and-recovery.md) documents rollback and the open populated restore drill. See the delivery workflow for the current main revision and live smoke result.
+
+- [x] Prepare production environment configuration.
+- [x] Document hosted Supabase setup and migration procedures.
+- [x] Document production authentication and storage configuration.
 - [ ] Implement and verify database backup and recovery procedures.
-- [ ] Prepare application deployment configuration.
-- [ ] Document startup, shutdown, and maintenance commands.
+- [x] Prepare application deployment configuration.
+- [x] Document startup, shutdown, and maintenance commands.
 - [ ] Document architecture, business rules, security, and testing.
-- [ ] Document known limitations and external requirements.
+- [x] Document known limitations and external requirements.
 - [ ] Produce a factual final implementation report.
-- [ ] Await explicit authorization before cloud deployment or paid infrastructure.
+- [x] Await explicit authorization before cloud deployment or paid infrastructure.
 
 ## Phase 20 — Final Landing Page Redesign
 

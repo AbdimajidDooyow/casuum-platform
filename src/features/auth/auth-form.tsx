@@ -11,10 +11,12 @@ export function AuthForm({
   locale,
   mode,
   localInbox = false,
+  teamEmailOnly = false,
 }: {
   locale: Locale;
   mode: AuthMode;
   localInbox?: boolean;
+  teamEmailOnly?: boolean;
 }) {
   const [visible, setVisible] = useState(false);
   const [email, setEmail] = useState("");
@@ -39,6 +41,9 @@ export function AuthForm({
     <section className={s.formWrap}>
       <h1 className={s.heading}>{titles[mode]}</h1>
       <p className={s.intro}>{descriptions[mode]}</p>
+      {teamEmailOnly && (mode === "register" || mode === "recover") && (
+        <p className={s.muted}>{t.previewEmail}</p>
+      )}
       <form action={action} className={s.form}>
         {mode === "register" && (
           <label className={s.field}>

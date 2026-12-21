@@ -1,5 +1,7 @@
 # Event billing and platform administration
 
+The hosted personal preview uses Starter only. Production hides checkout and receipt review, and rejects their server actions. Migration `20261221002300` revokes all four checkout RPCs from API roles, including the service role. Only the verified loopback setup grants them again through `scripts/local-billing.sql`. Run `pnpm test:grants` to verify the hosted permissions in a rolled-back local transaction.
+
 ## Local setup
 
 Use `pnpm db:up` for a new checkout or `pnpm db:migrate` for an already running Casuum stack. The local script checks the Compose project and loopback ports, applies migrations, binds the simulator to the local PostgreSQL cluster, and generates types. Keep the local accounts and keys out of Git. Use `pnpm dev` for simulation.
@@ -56,4 +58,4 @@ In PowerShell use
 Get-Content -Raw tests/integration/billing-boundaries.sql | docker exec -i casuum-workspace-dev-db-1 psql -X -U postgres -d postgres -v ON_ERROR_STOP=1
 ```
 
-After `pnpm build`, run `pnpm test:billing:production`. It starts a temporary production server on loopback, opens an owner checkout in Chrome, checks that test controls are absent and stops only its own server.
+After `pnpm build`, run `pnpm test:billing:production`. It starts a temporary production server on loopback, opens an existing owner's event in Chrome, verifies that neither checkout channel is available and checks the payment history is unchanged. It also runs read-only checks of both locales and stops only its own server.

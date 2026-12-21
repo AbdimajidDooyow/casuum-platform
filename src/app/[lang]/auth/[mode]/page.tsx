@@ -23,6 +23,9 @@ export default async function AuthPage({
         <AuthForm
           mode={mode as AuthMode}
           locale={lang}
+          teamEmailOnly={
+            process.env.VERCEL_ENV === "production" && process.env.CASUUM_CUSTOM_SMTP !== "1"
+          }
           localInbox={
             process.env.NODE_ENV === "development" &&
             process.env.NEXT_PUBLIC_SUPABASE_URL === "http://127.0.0.1:57421"

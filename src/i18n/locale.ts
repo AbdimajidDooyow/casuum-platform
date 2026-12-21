@@ -15,6 +15,8 @@ const en = {
   reset: "Choose a new password.",
   loginIntro: "Sign in to plan your next gathering.",
   registerIntro: "Create an account to start planning your first event.",
+  previewEmail:
+    "Only the project team can receive account emails during this preview. Guests can open their invitation without an account.",
   recoveryIntro: "We’ll send a password reset link to your email.",
   resetIntro: "Use at least ten characters.",
   email: "Email address",
@@ -89,6 +91,8 @@ const so: typeof en = {
   reset: "Dooro eray sir ah oo cusub.",
   loginIntro: "Soo gal si aad u qorshayso kulankaaga xiga.",
   registerIntro: "Samee akoon si aad u qorshayso munaasabaddaada koowaad.",
+  previewEmail:
+    "Inta tijaabadani socoto, kooxda mashruuca oo keliya ayaa heli karta iimayllada akoonka. Martidu casuumaadda way furi karaan akoon la’aan.",
   recoveryIntro: "Waxaan iimayl kuu soo diri doonnaa xiriir aad erayga sirta ah ku beddesho.",
   resetIntro: "Adeegso ugu yaraan toban xaraf.",
   email: "Cinwaanka iimaylka",
