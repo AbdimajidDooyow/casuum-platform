@@ -21,12 +21,12 @@ export interface PaymentProvider {
   refresh(checkout: Checkout): Promise<PaymentResult>;
 }
 
-export function canSimulate() {
+export function localBillingEnabled() {
   return simulationAllowed(process.env.NODE_ENV, process.env.NEXT_PUBLIC_SUPABASE_URL);
 }
 export function simulator(scenario: Outcome): PaymentProvider {
   async function run(checkout: Checkout): Promise<PaymentResult> {
-    if (!canSimulate()) return { error: "unavailable" };
+    if (!localBillingEnabled()) return { error: "unavailable" };
     const { data, error } = await privileged().rpc("simulate_payment", {
       buyer: checkout.ownerId,
       e: checkout.eventId,

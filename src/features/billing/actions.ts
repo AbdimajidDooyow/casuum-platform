@@ -3,7 +3,7 @@ import { redirect, notFound } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { workspace } from "@/features/events/workspace";
-import { canSimulate, outcomes, simulator } from "./provider";
+import { localBillingEnabled, outcomes, simulator } from "./provider";
 
 const errors: Record<string, string> = {
   stale_package: "stale",
@@ -13,6 +13,7 @@ const errors: Record<string, string> = {
   invalid_reference: "reference",
 };
 export async function checkout(lang: string, id: string, requestId: string, form: FormData) {
+  if (!localBillingEnabled()) notFound();
   const { db, user, role } = await workspace(lang, id);
   if (role !== "owner") notFound();
   const base = "/" + lang + "/events/" + id;
@@ -23,7 +24,7 @@ export async function checkout(lang: string, id: string, requestId: string, form
   if (method === "resume" || method === "simulate") {
     if (form.get("reference")) return fail("invalid_reference");
     const outcome = outcomes.safeParse(form.get("outcome"));
-    if (!outcome.success || !canSimulate() || !z.uuid().safeParse(requestId).success) notFound();
+    if (!outcome.success || !z.uuid().safeParse(requestId).success) notFound();
     const provider = simulator(outcome.data);
     let packageId: string, revision: number;
     if (method === "resume") {

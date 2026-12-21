@@ -2,7 +2,7 @@ import type { Tables } from "@/lib/supabase/database.types";
 import { type Locale } from "@/i18n/locale";
 import { price } from "./price";
 import { paymentStatus, tools } from "./terms";
-import { canSimulate } from "./provider";
+import { localBillingEnabled } from "./provider";
 import { SubmitButton } from "@/components/action-dialog";
 import s from "@/components/event-book.module.css";
 import styles from "./billing.module.css";
@@ -77,7 +77,7 @@ export function PaymentForm({
           </button>
         </section>
       )}
-      {canSimulate() && (
+      {localBillingEnabled() && (
         <section className={styles.controls}>
           <h3>{so ? "Tijaabada lacag bixinta" : "Test a payment"}</h3>
           <p>

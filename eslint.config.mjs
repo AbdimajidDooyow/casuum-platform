@@ -7,5 +7,13 @@ export default defineConfig([
   ...nextVitals,
   ...nextTypeScript,
   prettier,
-  globalIgnores([".next/**", "out/**", "coverage/**", ".pnpm-store/**", "next-env.d.ts"]),
+  globalIgnores([
+    ".casuum-local/**",
+    ".vercel/**",
+    ".next/**",
+    "out/**",
+    "coverage/**",
+    ".pnpm-store/**",
+    "next-env.d.ts",
+  ]),
 ]);

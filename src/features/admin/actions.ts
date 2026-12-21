@@ -1,4 +1,5 @@
 import "server-only";
+import { localBillingEnabled } from "@/features/billing/provider";
 import { z } from "zod";
 import { database } from "@/lib/supabase/server";
 import { findTemplate } from "@/features/invitations/catalog";
@@ -62,6 +63,7 @@ export async function applyAdminChange(form: FormData) {
         ? "error"
         : "ok";
     case "review": {
+      if (!localBillingEnabled()) notFound();
       const decision = form.get("decision");
       if (decision !== "approve" && decision !== "reject") return "invalid";
       const { error } = await db.rpc("review_payment", {

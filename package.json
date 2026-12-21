@@ -19,6 +19,8 @@
     "lint": "eslint . --max-warnings 0",
     "format": "prettier . --write",
     "format:check": "prettier . --check",
+    "test:delivery": "node --test tests/release/*.test.mjs",
+    "test:grants": "node scripts/local.mjs check-grants",
     "test:unit": "vitest run tests/unit",
     "test:db": "node --env-file=.env.local --test tests/integration/event-integrity.test.mjs tests/integration/workspace.test.mjs tests/integration/team-invitations.test.mjs tests/integration/gate-reports.test.mjs tests/integration/billing-admin.test.mjs tests/integration/security-audit.test.mjs",
     "test:billing:production": "node --env-file=.env.local --test tests/integration/billing-production.test.mjs",

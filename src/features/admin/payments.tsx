@@ -1,3 +1,4 @@
+import { localBillingEnabled } from "@/features/billing/provider";
 import { copy } from "@/i18n/locale";
 import { ActionDialog, SubmitButton } from "@/components/action-dialog";
 import { price } from "@/features/billing/price";
@@ -59,7 +60,8 @@ export async function payments({ db, lang, start, term, openOnly, act }: AdminVi
           </div>
           <div>
             <b>{paymentStatus(r.status, lang)}</b>
-            {r.status === "pending" &&
+            {localBillingEnabled() &&
+              r.status === "pending" &&
               manual &&
               (own ? (
                 <small>{so ? "Maamule kale ha hubiyo." : "Another admin must review."}</small>

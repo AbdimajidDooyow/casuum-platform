@@ -7,10 +7,10 @@ import { createServer } from "node:net";
 import { once } from "node:events";
 import { spawn } from "node:child_process";
 import { setTimeout as wait } from "node:timers/promises";
-import { randomUUID } from "node:crypto";
+import { smoke } from "../../scripts/release/smoke.mjs";
 import { chromium } from "@playwright/test";
 
-test("the production owner checkout offers manual review without simulation", async () => {
+test("the production owner checkout blocks both manual and simulated payments", async () => {
   const gateway = process.env.NEXT_PUBLIC_SUPABASE_URL;
   assert.equal(gateway, "http://127.0.0.1:57421");
   const cookies = new Map();
@@ -24,13 +24,17 @@ test("the production owner checkout offers manual review without simulation", as
     (x) => x.role === "owner",
   );
   assert.ifError((await db.auth.signInWithPassword(account)).error);
-  const { data: id, error } = await db.rpc("create_event", {
-    event_title: "Production check " + randomUUID().slice(0, 6),
-    kind: "other",
-    guest_limit: 12,
-    starts: new Date(Date.now() + 86400000).toISOString(),
-  });
+  const { data: event, error } = await db
+    .from("events")
+    .select("id")
+    .eq("owner_id", account.id)
+    .in("state", ["draft", "published"])
+    .limit(1)
+    .single();
   assert.ifError(error);
+  const id = event.id;
+  const before = await db.from("payments").select("id").eq("event_id", id).order("id");
+  assert.ifError(before.error);
   const host = "127.0.0.1";
   const probe = createServer().listen(0, host);
   await once(probe, "listening");
@@ -58,26 +62,21 @@ test("the production owner checkout offers manual review without simulation", as
         break;
       await wait(300);
     }
+    await smoke(origin);
     browser = await chromium.launch({ channel: process.env.PLAYWRIGHT_CHANNEL || "chrome" });
     const page = await browser.newPage();
     await page
       .context()
       .addCookies(Array.from(cookies, ([name, value]) => ({ name, value, url: origin })));
     await page.goto(origin + "/en/events/" + id + "/billing");
-    await page.getByLabel("Mobile money receipt reference").waitFor({ timeout: 12000 });
+    await page.getByText("Payments are disabled.").waitFor({ timeout: 12000 });
+    assert.equal(await page.getByLabel("Mobile money receipt reference").count(), 0);
     assert.equal(await page.getByRole("button", { name: "Run test payment" }).count(), 0);
     assert.equal(await page.getByLabel("Test result").count(), 0);
-    assert.equal(
-      await page
-        .getByRole("radio")
-        .first()
-        .locator("..")
-        .evaluate((el) => getComputedStyle(el).display),
-      "grid",
-    );
-    const records = await db.from("payments").select("id").eq("event_id", id);
+    assert.equal(await page.getByRole("radio").count(), 0);
+    const records = await db.from("payments").select("id").eq("event_id", id).order("id");
     assert.ifError(records.error);
-    assert.deepEqual(records.data, []);
+    assert.deepEqual(records.data, before.data);
   } finally {
     server.kill();
     await browser?.close();

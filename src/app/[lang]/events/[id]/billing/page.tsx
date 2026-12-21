@@ -7,7 +7,7 @@ import { BookHeader, Notice } from "@/components/event-book";
 import { workspace } from "@/features/events/workspace";
 import { price } from "@/features/billing/price";
 import { checkout } from "@/features/billing/actions";
-import { canSimulate } from "@/features/billing/provider";
+import { localBillingEnabled } from "@/features/billing/provider";
 import { paymentStatus, tools, upgrade } from "@/features/billing/terms";
 import { PaymentForm } from "@/features/billing/checkout";
 import { copy, eventDate } from "@/i18n/locale";
@@ -119,7 +119,9 @@ export default async function Billing({
                 <small>{tools(event, lang)}</small>
               </section>
               <div>
-                {pending ? (
+                {!localBillingEnabled() ? (
+                  <p>{so ? "Lacag bixintu way xiran tahay." : "Payments are disabled."}</p>
+                ) : pending ? (
                   <>
                     <strong>
                       {pending.package_name} · {price(pending.amount_minor, pending.currency, lang)}
@@ -133,7 +135,7 @@ export default async function Billing({
                           ? "Lacagta tijaabadu way sugaysaa."
                           : "Test payment pending. Your package is unchanged."}
                     </Notice>
-                    {pending.provider === "simulated" && canSimulate() && (
+                    {pending.provider === "simulated" && (
                       <PaymentForm
                         lang={lang}
                         offers={[]}

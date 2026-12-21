@@ -1,0 +1,91 @@
+name: Casuum delivery
+on:
+  push:
+    branches: [main, ops/first-deployment]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+  SUPABASE_TELEMETRY_DISABLED: "1"
+  VERCEL_TELEMETRY_DISABLED: "1"
+
+jobs:
+  verify:
+    name: Verify Casuum
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    concurrency:
+      group: verify-${{ github.workflow }}-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test:unit
+      - run: pnpm test:delivery
+      - name: Start disposable local Supabase
+        run: |
+          pnpm db:up
+          git diff --exit-code --quiet -- src/lib/supabase/database.types.ts
+          pnpm test:grants
+      - run: pnpm test:db
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Production server and browser checks on loopback
+        env:
+          PLAYWRIGHT_CHANNEL: chromium
+        run: |
+          pnpm test:billing:production
+          pnpm test:e2e
+      - name: Stop only this runner's local services
+        if: always() && hashFiles('.casuum-local/compose.env') != ''
+        run: pnpm db:down
+
+  release:
+    name: Publish verified main
+    needs: verify
+    if: >-
+      success() && github.repository == 'AbdimajidDooyow/casuum-platform' &&
+      github.ref == 'refs/heads/main' && github.event_name != 'pull_request' &&
+      vars.CASUUM_RELEASE_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    environment: production
+    concurrency:
+      group: casuum-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Install pinned deployment CLI outside the checkout
+        run: |
+          npm install --prefix "$RUNNER_TEMP/cli" --ignore-scripts --no-audit --no-fund vercel@69.6.1
+          echo "$RUNNER_TEMP/cli/node_modules/.bin" >> "$GITHUB_PATH"
+      - name: Check project, deploy once, promote and verify HTTPS
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+          APP_ORIGIN: ${{ vars.APP_ORIGIN }}
+          MIGRATIONS_DIGEST: ${{ vars.MIGRATIONS_DIGEST }}
+        run: node scripts/release/publish.mjs

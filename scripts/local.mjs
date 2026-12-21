@@ -141,8 +141,8 @@ function appEnv(env) {
 }
 try {
   const command = process.argv[2];
-  if (!["up", "down", "types", "migrate", "seed", "status"].includes(command))
-    throw Error("Use up, down, types, migrate, seed or status.");
+  if (!["up", "down", "types", "migrate", "seed", "status", "check-grants"].includes(command))
+    throw Error("Use up, down, types, migrate, seed, check-grants or status.");
   const endpoint =
     process.env.DOCKER_HOST ||
     run(docker, ["context", "inspect", "--format", "{{.Endpoints.docker.Host}}"]);
@@ -171,7 +171,7 @@ try {
     console.log("Starting Casuum services on loopback. The first run downloads their images.");
     compose("up", "-d", "--wait", "--wait-timeout", "240");
   }
-  if (["up", "migrate", "types", "seed"].includes(command)) {
+  if (["up", "migrate", "types", "seed", "check-grants"].includes(command)) {
     const services = JSON.parse(
       "[" + compose("ps", "--format", "json").trim().split(/\r?\n/).filter(Boolean).join(",") + "]",
     ).flat();
@@ -181,11 +181,43 @@ try {
     if (services.some((s) => s.Publishers?.some((p) => p.PublishedPort && p.URL !== "127.0.0.1")))
       throw Error("Unexpected public port mapping.");
   }
+  if (command === "check-grants") {
+    const sql = readFileSync("tests/integration/hosted-grants.sql", "utf8").replace(
+      "-- hosted migration",
+      () => readFileSync("supabase/migrations/20261221002300_disable_hosted_checkout.sql", "utf8"),
+    );
+    run(
+      docker,
+      [
+        "compose",
+        "--project-name",
+        project,
+        "--env-file",
+        secretsFile,
+        "-f",
+        "supabase/local/compose.yml",
+        "exec",
+        "-T",
+        "db",
+        "psql",
+        "-X",
+        "-v",
+        "ON_ERROR_STOP=1",
+        "-U",
+        "postgres",
+        "-d",
+        "postgres",
+      ],
+      sql,
+    );
+    console.log("Hosted checkout grants verified in a rolled back local transaction.");
+  }
   if (command === "up" || command === "migrate") {
     sb("migration", "up", "--db-url", dbUrl);
     const seed =
       readFileSync("supabase/seed.sql", "utf8") +
-      "\ninsert into private.billing_sandbox(cluster_id) select system_identifier from pg_control_system() on conflict do nothing;";
+      "\n" +
+      readFileSync("scripts/local-billing.sql", "utf8");
     run(
       docker,
       [
