@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
+  checkUpload,
   deploymentAction,
   migrationDigest,
   migrationFiles,
@@ -44,11 +45,21 @@ test("reruns reuse ready revisions and reject concurrent builds", () => {
   assert.equal(deploymentAction([{ ...ready, aliasAssigned: 123 }]).action, "verify");
 });
 
+test("verify the actual upload keeps runtime code and excludes infrastructure", () => {
+  const names = ["src/lib/supabase/server.ts", "public/logo.svg", "supabase/config.toml"];
+  const app = names.slice(0, 2).map((path) => ({ path }));
+  checkUpload(app, names);
+  assert.throws(() => checkUpload(app.slice(1), names), /Missing application/);
+  for (const path of ["supabase/config.toml", ".env.local", ".casuum-local/accounts.json"])
+    assert.throws(() => checkUpload([...app, { path }], names), /Local-only/);
+});
+
 test("no native Git deployment or local-only assets in the remote build", async () => {
   assert.equal(JSON.parse(readFileSync("vercel.json", "utf8")).git.deploymentEnabled, false);
   const ignored = readFileSync(".vercelignore", "utf8").split(/\r?\n/);
-  for (const file of [".env*", ".casuum-local", "supabase", "tests", "scripts", ".next", ".git"])
+  for (const file of [".env*", ".casuum-local", "/supabase/", "tests", "scripts", ".next", ".git"])
     assert.ok(ignored.includes(file));
+  assert.ok(!ignored.includes("supabase"), "The app needs src/lib/supabase in the upload");
   await assert.rejects(smoke("http://casuum.vercel.app"));
   await assert.rejects(smoke("https://casuum.vercel.app.evil.example"));
 });

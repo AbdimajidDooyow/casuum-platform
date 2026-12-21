@@ -10,7 +10,7 @@ docs
 node_modules
 playwright-report
 scripts
-supabase
+/supabase/
 test-results
 tests
 *.log

@@ -57,3 +57,16 @@ export function deploymentAction(deployments) {
   );
   return { action: "build" };
 }
+
+export function checkUpload(files, tracked) {
+  const uploaded = new Set(files.map((file) => file.path));
+  for (const name of tracked) {
+    if (/^(src\/|public\/|next\.config\.ts$|pnpm-lock\.yaml$|package\.json$)/.test(name))
+      requireCheck(uploaded.has(name), "Missing application file in Vercel upload: " + name);
+  }
+  for (const name of uploaded)
+    requireCheck(
+      !/^(\.env|\.casuum-local\/|\.git\/|\.next\/|supabase\/|tests\/|scripts\/)/.test(name),
+      "Local-only file detected in Vercel upload",
+    );
+}

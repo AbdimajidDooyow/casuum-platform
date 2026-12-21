@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
-import { deploymentAction, releaseTarget, requireCheck } from "./checks.mjs";
+import { checkUpload, deploymentAction, releaseTarget, requireCheck } from "./checks.mjs";
 import { verifyRelease } from "./smoke.mjs";
 
 const env = process.env;
@@ -50,10 +50,12 @@ function vercel(...args) {
       VERCEL_PROJECT_ID: project,
       VERCEL_ORG_ID: team,
     },
-    stdio: "ignore",
+    stdio: ["ignore", "pipe", "pipe"],
+    encoding: "utf8",
+    maxBuffer: 8 * 1024 * 1024,
   };
   try {
-    execFileSync("vercel", args, options);
+    return execFileSync("vercel", args, options);
   } catch {
     throw new Error("Vercel " + args[0] + " failed. Inspect the private deployment logs.");
   }
@@ -84,6 +86,11 @@ requireCheck(
 );
 let target = await deployment();
 if (target.action === "build") {
+  const preview = JSON.parse(vercel("deploy", "--dry", "--json", "--prod"));
+  checkUpload(
+    preview.files,
+    execFileSync("git", ["ls-files", "-z"], { encoding: "utf8" }).split("\0"),
+  );
   vercel(
     "deploy",
     "--prod",
