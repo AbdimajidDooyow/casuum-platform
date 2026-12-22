@@ -156,6 +156,51 @@ const so: typeof en = {
   },
 };
 export const copy = { en, so };
+
+// Some Chrome builds lack Somali ICU data and silently format dates in English.
+// Keep invitation text identical during server rendering, hydration and export.
+const somaliMonths = [
+  "Jannaayo",
+  "Febraayo",
+  "Maarso",
+  "Abriil",
+  "Maayo",
+  "Juun",
+  "Luulyo",
+  "Ogosto",
+  "Sebteembar",
+  "Oktoobar",
+  "Noofeembar",
+  "Diseembar",
+];
+
+export function invitationStamp(
+  value: string,
+  locale: Locale,
+  zone: string,
+  field: "date" | "time",
+) {
+  const options: Intl.DateTimeFormatOptions =
+    field === "date"
+      ? { month: "numeric", day: "numeric", year: "numeric" }
+      : { hour: "numeric", minute: "2-digit", hourCycle: "h12" };
+  if (locale === "en") {
+    return eventDate(
+      value,
+      locale,
+      zone,
+      field === "date" ? { ...options, month: "long" } : options,
+    );
+  }
+  const parts = new Intl.DateTimeFormat("en-US", { ...options, timeZone: zone }).formatToParts(
+    new Date(value),
+  );
+  const part = (key: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === key)?.value;
+  return field === "date"
+    ? `${somaliMonths[Number(part("month")) - 1]} ${part("day")}, ${part("year")}`
+    : `${part("hour")}:${part("minute")} ${part("dayPeriod") === "AM" ? "GH" : "GD"}`;
+}
+
 export function eventDate(
   value: string,
   locale: Locale,

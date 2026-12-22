@@ -1,7 +1,7 @@
 "use client";
 import Image from "next/image";
 import { useId, useEffect, useState, memo } from "react";
-import { eventDate, copy } from "@/i18n/locale";
+import { invitationStamp, copy } from "@/i18n/locale";
 import { galleryCopy } from "@/i18n/gallery";
 import type { InvitationEvent } from "./invitation";
 import type { Template, Design } from "./catalog";
@@ -24,16 +24,8 @@ export function content(l: Layer, event: InvitationEvent, d: Design, t: Template
       if (t.family && t.occasion === "other") return galleryCopy[event.locale].generic;
       return copy[event.locale].kinds[d.board?.occasion ?? t.occasion];
     case "date":
-      return eventDate(event.starts_at, event.locale, event.timezone, {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-      });
     case "time":
-      return eventDate(event.starts_at, event.locale, event.timezone, {
-        hour: "numeric",
-        minute: "2-digit",
-      });
+      return invitationStamp(event.starts_at, event.locale, event.timezone, l.field);
     default:
       return l.text || "";
   }

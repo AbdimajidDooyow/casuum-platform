@@ -19,6 +19,12 @@ The approved HTTPS origin is [casuum-personal.vercel.app](https://casuum-persona
 - Supabase email confirmation is enabled. Anonymous and phone sign-ins are off. Passwords require ten characters. Site URL is the origin above. Allow only `/auth/confirm?lang=en`, `/auth/confirm?lang=so` and the same paths with `&flow=reset`. Confirm links in the browser that started the flow. The [built-in email service](https://supabase.com/docs/guides/auth/auth-smtp) is limited to project team addresses and low send rates. Guests use their individual link without an account. Keep the team email notice until a verified sender is configured and tested. Then set `CASUUM_CUSTOM_SMTP=1` in Vercel and deploy a new revision.
 - The private `invitation-assets` bucket accepts JPEG, PNG and WebP up to 5 MiB. Server uploads validate and re-encode a smaller source to WebP. Access depends on event permissions or a valid guest invitation. Realtime publishes event updates. Check [Free plan limits](https://supabase.com/pricing) and pausing before a demonstration.
 
+## Diagnosing a timeout
+
+Check the latest GitHub Actions run and the production revision separately. A post-release browser failure can occur after a successful promotion. The public browser job records the runner's A records, selected edge address, certificate expiry and negotiated TLS version. It validates the certificate and requires a matching revision. In Vercel verify the domain is assigned to the same deployment as the current production target.
+
+Compare DNS answers and the result of `curl -Iv --connect-timeout 15 https://casuum-personal.vercel.app/` on the affected connection and an independent network. A TCP timeout before certificate negotiation has no HTTP status or application response. A successful probe elsewhere cannot establish reachability from every network. Record the time, failing addresses and connection stage for the network operator and Vercel. Keep credentials, cookies and invitation URLs out of reports. See [Vercel domain troubleshooting](https://vercel.com/docs/domains/troubleshooting). Keep changes on the verified release path.
+
 ## Hosted migrations
 
 Keep the original local Supabase work directory unlinked from Cloud. Use the pinned CLI and a signed-in account. Verify the project reference in the dashboard first. The preparation command writes a separate ignored work directory with only production config and reviewed migrations. It disables seeds. Recreate it on a fresh checkout as needed.

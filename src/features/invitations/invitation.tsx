@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { Print } from "./print";
 import type { CSSProperties } from "react";
-import { copy, eventDate, type Locale } from "@/i18n/locale";
+import { copy, invitationStamp, type Locale } from "@/i18n/locale";
 import { Ornament } from "./ornament";
 import type { Design, Template } from "./catalog";
 import s from "./invitation.module.css";
@@ -75,11 +75,7 @@ export function Invitation({
         {design.message && <span className={s.message}>{design.message}</span>}
         <span className={s.meta}>
           <time className={s.date} dateTime={event.starts_at}>
-            {eventDate(event.starts_at, event.locale, event.timezone, {
-              day: "numeric",
-              month: "long",
-              year: "numeric",
-            })}
+            {invitationStamp(event.starts_at, event.locale, event.timezone, "date")}
           </time>
           {design.showVenue !== false && event.venue && (
             <span className={s.venue}>{event.venue}</span>
